@@ -258,6 +258,58 @@
     .leader-jet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .leader-time { color: #596156; }
     .leader-empty { color: #687066; font: 9px/1.6 var(--mono); }
+    .flight-game { padding: 61px 9.5vw 64px; background: #101513; }
+    .flight-game .section-heading { align-items: center; }
+    .flight-game .section-heading h2 { font-size: 39px; }
+    .game-live { display: flex; align-items: center; gap: 8px; color: var(--lime); font: 9px var(--mono); letter-spacing: 1px; }
+    .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; }
+    .flight-screen { min-width: 0; position: relative; overflow: hidden; border: 1px solid rgba(211,243,107,.35); background: #34494a; }
+    .flight-fallback { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 74% 23%, rgba(245,220,155,.9) 0 2%, rgba(245,220,155,.25) 3%, transparent 17%), linear-gradient(180deg, #8faeae 0%, #c0bba0 63%, #536d72 100%); transition: opacity .3s ease; }
+    .flight-fallback::before, .flight-fallback::after { position: absolute; inset: 45% -5% -5%; content: ""; }
+    .flight-fallback::before { background: #536d72; clip-path: polygon(0 45%, 12% 18%, 23% 39%, 39% 4%, 53% 37%, 68% 12%, 83% 41%, 100% 18%, 100% 100%, 0 100%); animation: terrain-drift 18s linear infinite alternate; }
+    .flight-fallback::after { inset: 63% -5% -5%; background: #34494d; clip-path: polygon(0 30%, 17% 8%, 35% 36%, 51% 2%, 68% 34%, 82% 10%, 100% 29%, 100% 100%, 0 100%); animation: terrain-drift 11s linear infinite alternate-reverse; }
+    .fallback-jet { position: absolute; z-index: 1; left: var(--plane-x, 22%); top: var(--plane-y, 50%); width: 82px; height: 58px; fill: var(--jet-paint, var(--lime)); filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); transform: translate(-50%, -50%) rotate(var(--plane-tilt, 0deg)); animation: fallback-flight 2s ease-in-out infinite; }
+    .flight-screen.is-live .flight-fallback { opacity: 0; }
+    .three-flight { position: absolute; z-index: 2; inset: 0; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+    .three-flight canvas { display: block; width: 100%; height: 100%; }
+    .flight-screen.webgl-live .three-flight { opacity: 1; }
+    .flight-screen.webgl-live #flight-canvas { opacity: 0; }
+    .screen-hud { z-index: 3; }
+    .destroyed-overlay { position: absolute; z-index: 4; inset: 0; display: none; place-content: center; gap: 8px; padding: 20px; text-align: center; color: var(--paper); background: rgba(12, 16, 15, .55); pointer-events: none; }
+    .flight-screen.destroyed .destroyed-overlay { display: grid; }
+    .destroyed-overlay strong { color: #ff9a65; font: 700 34px/.95 var(--display); }
+    .destroyed-overlay span { color: var(--lime); font: 9px var(--mono); letter-spacing: 1px; }
+    @keyframes fallback-flight { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+    @keyframes terrain-drift { from { transform: translateX(0); } to { transform: translateX(-3%); } }
+    #flight-canvas { display: block; width: 100%; aspect-ratio: 1.95; min-height: 250px; max-height: 510px; outline: 0; cursor: crosshair; }
+    #flight-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--lime); }
+    .screen-hud { pointer-events: none; position: absolute; inset: 14px 16px auto; display: flex; justify-content: space-between; gap: 15px; color: white; text-shadow: 0 1px 5px #111; font: 9px var(--mono); letter-spacing: .8px; }
+    .screen-hud strong { color: var(--lime); font-weight: 500; }
+    .screen-location { text-align: right; }
+    .game-sidebar { display: flex; flex-direction: column; gap: 12px; }
+    .game-panel { padding: 15px; border: 1px solid var(--line); background: var(--panel); }
+    .game-panel-label { color: var(--muted); font: 8px var(--mono); letter-spacing: 1px; }
+    .health-row { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 0; }
+    .health-number { font: 700 31px/.9 var(--display); }
+    .health-number small { color: var(--muted); font: 9px var(--mono); }
+    .health-track { height: 4px; background: rgba(239,241,232,.15); }
+    .health-track span { display: block; width: 100%; height: 100%; background: var(--lime); transition: width .2s, background .2s; }
+    .health-track.damaged span { background: var(--orange); }
+    .graph-wrap { height: 85px; margin-top: 7px; position: relative; }
+    #health-chart, #health-chart-fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #health-chart-fallback { transition: opacity .3s ease; }
+    .game-panel.chart-live #health-chart-fallback { opacity: 0; }
+    .health-axis { display: flex; justify-content: space-between; margin-top: 5px; color: var(--muted); font: 7px var(--mono); }
+    .game-score { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .game-score strong { font: 19px var(--display); }
+    .game-instructions { color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 37px); grid-template-rows: repeat(2, 34px); justify-content: center; gap: 4px; }
+    .dpad button { border: 1px solid rgba(239,241,232,.22); background: #202823; color: var(--paper); cursor: pointer; touch-action: none; font: 13px var(--mono); }
+    .dpad button:active { color: var(--ink); background: var(--lime); }
+    .dpad [data-direction="up"] { grid-column: 2; grid-row: 1; }
+    .dpad [data-direction="left"] { grid-column: 1; grid-row: 2; }
+    .dpad [data-direction="down"] { grid-column: 2; grid-row: 2; }
+    .dpad [data-direction="right"] { grid-column: 3; grid-row: 2; }
     @keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     @media (max-width: 800px) {
       .top-nav { gap: 16px; margin-right: 20px; }
@@ -273,12 +325,18 @@
       .hangar, .race-section { padding: 52px 7vw 58px; }
       .race-layout { grid-template-columns: 1fr; gap: 28px; }
       .leaderboard { padding: 20px 0 0; border-left: 0; border-top: 1px solid rgba(16,21,19,.2); }
+      .flight-game { padding: 50px 7vw 54px; }
+      .game-layout { grid-template-columns: 1fr; }
+      .game-sidebar { display: grid; grid-template-columns: 1fr 1fr; }
+      .game-instructions { grid-column: 1 / -1; }
+      .dpad { grid-column: 1 / -1; grid-row: 2; }
     }
     @media (max-width: 520px) {
       .topbar { height: 64px; padding: 0 6vw; }
       .top-nav { gap: 12px; margin-right: 14px; }
       .top-nav a { font-size: 8px; }
       .top-status { font-size: 8px; gap: 7px; }
+      .top-status > span:nth-child(2) { display: none; }
       .top-index { display: none; }
       .hero { min-height: 650px; height: calc(83svh - 64px); align-items: flex-start; padding: 92px 7vw 36px; }
       .hero-photo { object-position: 58% center; }
@@ -304,6 +362,14 @@
       .race-actions { flex-direction: column; }
       .race-lane { grid-template-columns: 78px 1fr 34px; gap: 8px; }
       .race-status { max-width: 130px; line-height: 1.5; }
+      .flight-game { padding: 43px 6vw 48px; }
+      .flight-game .section-heading { display: flex; align-items: center; }
+      .flight-game .section-heading h2 { font-size: 32px; }
+      #flight-canvas { aspect-ratio: 1.3; min-height: 270px; }
+      .screen-hud { inset: 11px 10px auto; font-size: 7px; }
+      .game-sidebar { grid-template-columns: 1fr; }
+      .game-instructions { grid-column: auto; }
+      .dpad { grid-column: auto; grid-row: auto; }
       .specs h2 { font-size: 36px; }
       .spec-list { margin-top: 0; }
       footer { padding: 16px 6vw; font-size: 7px; }
@@ -318,7 +384,7 @@
         <div class="brand-mark" aria-hidden="true">R</div>
         <div><div class="brand-name">FLIGHT DECK</div><div class="brand-sub">AIRCRAFT SYSTEMS / 01</div></div>
       </div>
-      <nav class="top-nav" aria-label="Main navigation"><a href="#hangar">BUILD</a><a href="#race">RACE</a></nav>
+      <nav class="top-nav" aria-label="Main navigation"><a href="#flight-game">FLY</a><a href="#hangar">BUILD</a><a href="#race">RACE</a></nav>
       <div class="top-status"><span class="live-dot" aria-hidden="true"></span><span>SYSTEMS NOMINAL</span><span class="top-index">F-22A&nbsp; / &nbsp;USAF</span></div>
     </header>
 
@@ -340,6 +406,39 @@
         <div class="readout-bar"><span id="speed-bar"></span></div>
       </div>
       <div class="image-credit">IMAGE: <a href="https://commons.wikimedia.org/wiki/File:F-22_Raptor_flying_at_twilight_190728-F-VA182-1014.jpg" target="_blank" rel="noreferrer">U.S. AIR FORCE / WIKIMEDIA COMMONS</a></div>
+    </section>
+
+    <section class="flight-game" id="flight-game" aria-labelledby="flight-title">
+      <div class="section-heading">
+        <div><div class="section-kicker">LIVE FLIGHT / TERRAIN RUN</div><h2 id="flight-title">Take the controls.</h2></div>
+        <div class="game-live"><span class="live-dot" aria-hidden="true"></span> LIVE FEED</div>
+      </div>
+      <div class="game-layout">
+        <div class="flight-screen">
+          <div class="flight-fallback" aria-hidden="true"><svg class="fallback-jet" viewBox="0 0 130 90"><path d="M124 45 83 37 66 5 54 9 60 39 24 31 10 17 4 22 17 43 9 46 17 51 4 68 10 73 24 59 60 53 54 81 66 85 83 53Z"/></svg></div>
+          <canvas id="flight-canvas" tabindex="0" aria-label="Live flight game. Use the arrow keys to steer and avoid storm rings." aria-describedby="flight-instructions"></canvas>
+          <div class="three-flight" id="three-flight" aria-hidden="true"></div>
+          <div class="screen-hud"><span><strong id="jet-callout">NIGHTHAWK</strong> / F-22A</span><span class="screen-location"><strong id="terrain-name">ALPINE PASS</strong><br><span id="flight-clock">00:00</span></span></div>
+          <div class="destroyed-overlay" role="status" aria-live="assertive"><strong>AIRCRAFT DESTROYED</strong><span>RELAUNCH TO FLY AGAIN</span></div>
+        </div>
+        <aside class="game-sidebar" aria-label="Aircraft status and flight controls">
+          <div class="game-panel">
+            <div class="game-panel-label">AIRFRAME INTEGRITY</div>
+            <div class="health-row"><span class="health-number"><span id="health-value">100</span><small> %</small></span><span class="game-panel-label" id="health-state">NOMINAL</span></div>
+            <div class="health-track" id="health-track"><span id="health-bar"></span></div>
+            <div class="game-panel-label" style="margin-top:17px">HEALTH HISTORY</div>
+            <div class="graph-wrap"><svg id="health-chart-fallback" viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5H100M0 16H100M0 32H100M0 47H100" stroke="rgba(239,241,232,.12)" stroke-width=".7"/><polyline points="0,7 25,7 45,8 70,7 100,7" fill="none" stroke="#d3f36b" stroke-width="1.5"/></svg><canvas id="health-chart" aria-label="Graph of aircraft health over time, beginning at 100 percent"></canvas></div>
+            <div class="health-axis"><span id="health-history-start">START</span><span>NOW</span></div>
+            <div class="game-score"><span class="game-panel-label">FLIGHT SCORE</span><strong id="flight-score">0000</strong></div>
+          </div>
+          <div class="game-panel">
+            <div class="game-panel-label">FLIGHT CONTROLS</div>
+            <p class="game-instructions" id="flight-instructions">Use the arrow keys anywhere on the page to steer and dodge storm rings. On touch screens, use the controls below.</p>
+            <div class="dpad" aria-label="Touch flight controls"><button type="button" data-direction="up" aria-label="Steer up">↑</button><button type="button" data-direction="left" aria-label="Steer left">←</button><button type="button" data-direction="down" aria-label="Steer down">↓</button><button type="button" data-direction="right" aria-label="Steer right">→</button></div>
+            <button type="button" class="quiet-btn" id="reset-flight">RELAUNCH&nbsp; ↻</button>
+          </div>
+        </aside>
+      </div>
     </section>
 
     <section class="flight-deck" aria-label="Flight controls and live telemetry">
@@ -460,6 +559,7 @@
 
     function updateJetPreview() {
       document.querySelector('#preview-jet').textContent = jetName.value.trim() || 'YOUR JET';
+      document.querySelector('#jet-callout').textContent = jetName.value.trim() || 'YOUR JET';
       document.querySelectorAll('.build-stat input').forEach((input) => {
         document.querySelector(`#${input.id}-value`).textContent = input.value;
         const range = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100;
@@ -646,6 +746,406 @@
     document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     updateTelemetry();
+
+    const flightSection = document.querySelector('#flight-game');
+    const flightCanvas = document.querySelector('#flight-canvas');
+    const flightContext = flightCanvas.getContext('2d');
+    const terrainLabel = document.querySelector('#terrain-name');
+    const flightClock = document.querySelector('#flight-clock');
+    const healthCanvas = document.querySelector('#health-chart');
+    const healthContext = healthCanvas.getContext('2d');
+    const flightInputs = { up: false, down: false, left: false, right: false };
+    const terrains = [
+      { name: 'ALPINE PASS', sky: '#8faeae', sun: '#f5dc9b', far: '#536d72', near: '#34494d', ground: '#273c3c' },
+      { name: 'RED CANYON', sky: '#d8946f', sun: '#ffd294', far: '#a65e49', near: '#78463e', ground: '#563a37' },
+      { name: 'ARCTIC RIDGE', sky: '#a7c3ca', sun: '#f2f0db', far: '#718d9b', near: '#526b76', ground: '#3a515c' },
+      { name: 'COASTAL RUN', sky: '#77aeb2', sun: '#f5df9a', far: '#49767a', near: '#315b59', ground: '#234747' }
+    ];
+    const aircraft = { x: 0, y: 0, velocityX: 0, velocityY: 0, health: 100, score: 0, elapsed: 0, scroll: 0, obstacles: [], healthHistory: [100], nextHazard: 1.6, lastHit: -2000, gameOver: false };
+    let flightWidth = 0;
+    let flightHeight = 0;
+    let chartWidth = 0;
+    let chartHeight = 0;
+    let previousFrame = performance.now();
+    let lastHealthSample = 0;
+    let lastChartDraw = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const requestFrame = window.requestAnimationFrame?.bind(window) || ((callback) => window.setTimeout(() => callback(performance.now()), 16));
+    const flightScreen = document.querySelector('.flight-screen');
+    const fallbackJet = document.querySelector('.fallback-jet');
+
+    function sizeCanvas(canvas, context) {
+      const bounds = canvas.getBoundingClientRect();
+      if (!context) return { width: bounds.width, height: bounds.height };
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(bounds.width * ratio);
+      canvas.height = Math.round(bounds.height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { width: bounds.width, height: bounds.height };
+    }
+
+    function resizeFlight() {
+      ({ width: flightWidth, height: flightHeight } = sizeCanvas(flightCanvas, flightContext));
+      ({ width: chartWidth, height: chartHeight } = sizeCanvas(healthCanvas, healthContext));
+      aircraft.x = aircraft.x ? Math.max(32, Math.min(flightWidth - 38, aircraft.x)) : flightWidth * .25;
+      aircraft.y = aircraft.y ? Math.max(40, Math.min(flightHeight - 40, aircraft.y)) : flightHeight * .52;
+    }
+
+    function drawRidge(context, width, height, base, amplitude, phase, color) {
+      context.beginPath();
+      context.moveTo(0, height);
+      for (let x = 0; x <= width + 8; x += 8) {
+        const wave = Math.sin((x + phase) * .009) * .48 + Math.sin((x + phase * .62) * .021) * .22 + Math.sin((x - phase * .28) * .045) * .1;
+        context.lineTo(x, base - wave * amplitude - amplitude * .22);
+      }
+      context.lineTo(width, height);
+      context.closePath();
+      context.fillStyle = color;
+      context.fill();
+    }
+
+    function drawTerrain(now) {
+      const context = flightContext;
+      const width = flightWidth;
+      const height = flightHeight;
+      if (!context || !width || !height) return;
+      const terrain = terrains[Math.floor(aircraft.elapsed / 16) % terrains.length];
+      if (terrainLabel.textContent !== terrain.name) terrainLabel.textContent = terrain.name;
+      const sky = context.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, terrain.sky);
+      sky.addColorStop(.71, '#c0bba0');
+      sky.addColorStop(1, terrain.ground);
+      context.fillStyle = sky;
+      context.fillRect(0, 0, width, height);
+
+      const sunX = width * .74;
+      const sunY = height * .24;
+      const glow = context.createRadialGradient(sunX, sunY, 2, sunX, sunY, height * .2);
+      glow.addColorStop(0, `${terrain.sun}bb`);
+      glow.addColorStop(1, `${terrain.sun}00`);
+      context.fillStyle = glow;
+      context.fillRect(sunX - height * .2, sunY - height * .2, height * .4, height * .4);
+      context.beginPath();
+      context.arc(sunX, sunY, Math.max(8, height * .028), 0, Math.PI * 2);
+      context.fillStyle = terrain.sun;
+      context.fill();
+
+      for (let index = 0; index < 5; index++) {
+        const cloudX = ((index * width * .31 - aircraft.scroll * (.035 + index * .003)) % (width + 130) + width + 130) % (width + 130) - 65;
+        const cloudY = height * (.15 + (index % 3) * .11);
+        context.fillStyle = 'rgba(242, 242, 221, .17)';
+        context.beginPath();
+        context.ellipse(cloudX, cloudY, 37, 7, -.04, 0, Math.PI * 2);
+        context.ellipse(cloudX + 18, cloudY - 5, 23, 8, .03, 0, Math.PI * 2);
+        context.fill();
+      }
+
+      drawRidge(context, width, height, height * .72, height * .3, aircraft.scroll * .13, terrain.far);
+      drawRidge(context, width, height, height * .82, height * .22, aircraft.scroll * .34, terrain.near);
+      drawRidge(context, width, height, height * .92, height * .13, aircraft.scroll * .72, terrain.ground);
+      context.strokeStyle = 'rgba(230, 230, 200, .15)';
+      context.lineWidth = 1;
+      for (let index = 0; index < 12; index++) {
+        const x = ((index * 101 - aircraft.scroll * 1.15) % (width + 101) + width + 101) % (width + 101);
+        const y = height * (.79 + (index % 4) * .052);
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x + 24 + index % 4 * 13, y - 3 - index % 3 * 3);
+        context.stroke();
+      }
+      return terrain;
+    }
+
+    function drawStorm(obstacle, now) {
+      const context = flightContext;
+      const pulse = 1 + Math.sin(now * .006 + obstacle.phase) * .08;
+      context.save();
+      context.translate(obstacle.x, obstacle.y);
+      context.strokeStyle = 'rgba(242, 120, 75, .88)';
+      context.lineWidth = 2;
+      context.setLineDash([5, 4]);
+      context.beginPath();
+      context.ellipse(0, 0, obstacle.radius * pulse, obstacle.radius * .72 * pulse, .2, 0, Math.PI * 2);
+      context.stroke();
+      context.setLineDash([]);
+      context.strokeStyle = 'rgba(244, 208, 155, .55)';
+      context.lineWidth = 1;
+      context.beginPath();
+      context.arc(0, 0, obstacle.radius * .44, now * .001, now * .001 + Math.PI * 1.45);
+      context.stroke();
+      context.restore();
+    }
+
+    function drawAircraft(now) {
+      const context = flightContext;
+      const paint = getComputedStyle(document.documentElement).getPropertyValue('--jet-paint').trim() || '#d3f36b';
+      const bob = Math.sin(now * .0024) * 2;
+      const tilt = (flightInputs.down ? .1 : 0) - (flightInputs.up ? .1 : 0);
+      const flashing = now - aircraft.lastHit < 850 && Math.floor(now / 90) % 2 === 0;
+      if (flashing) return;
+      context.save();
+      context.translate(aircraft.x, aircraft.y + bob);
+      context.rotate(tilt);
+      context.globalAlpha = .45;
+      context.fillStyle = '#d8e2cd';
+      context.beginPath();
+      context.ellipse(-31, 0, 29 + Math.sin(now * .02) * 4, 2, 0, 0, Math.PI * 2);
+      context.fill();
+      context.globalAlpha = 1;
+      context.fillStyle = paint;
+      context.strokeStyle = 'rgba(16, 21, 19, .8)';
+      context.lineWidth = 1.4;
+      context.beginPath();
+      context.moveTo(29, 0);
+      context.lineTo(13, -4);
+      context.lineTo(3, -9);
+      context.lineTo(-5, -25);
+      context.lineTo(-12, -24);
+      context.lineTo(-10, -7);
+      context.lineTo(-24, -10);
+      context.lineTo(-31, -17);
+      context.lineTo(-35, -16);
+      context.lineTo(-30, -4);
+      context.lineTo(-30, 4);
+      context.lineTo(-35, 16);
+      context.lineTo(-31, 17);
+      context.lineTo(-24, 10);
+      context.lineTo(-10, 7);
+      context.lineTo(-12, 24);
+      context.lineTo(-5, 25);
+      context.lineTo(3, 9);
+      context.lineTo(13, 4);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.fillStyle = '#b7e7e5';
+      context.beginPath();
+      context.ellipse(9, 0, 7, 2.2, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+
+    function drawGameOver(now) {
+      const context = flightContext;
+      context.fillStyle = 'rgba(10, 16, 15, .66)';
+      context.fillRect(0, 0, flightWidth, flightHeight);
+      const age = Math.max(0, now - aircraft.lastHit);
+      const radius = 24 + Math.min(age * .055, 34);
+      const burst = context.createRadialGradient(aircraft.x, aircraft.y, 2, aircraft.x, aircraft.y, radius);
+      burst.addColorStop(0, '#fff3bb');
+      burst.addColorStop(.24, '#ffb44f');
+      burst.addColorStop(1, 'rgba(242, 120, 75, 0)');
+      context.fillStyle = burst;
+      context.fillRect(aircraft.x - radius, aircraft.y - radius, radius * 2, radius * 2);
+      context.strokeStyle = '#ffd276';
+      context.lineWidth = 2;
+      for (let ray = 0; ray < 10; ray++) {
+        const angle = ray * Math.PI * .2 + age * .002;
+        context.beginPath();
+        context.moveTo(aircraft.x + Math.cos(angle) * radius * .4, aircraft.y + Math.sin(angle) * radius * .4);
+        context.lineTo(aircraft.x + Math.cos(angle) * radius, aircraft.y + Math.sin(angle) * radius);
+        context.stroke();
+      }
+      context.textAlign = 'center';
+      context.fillStyle = '#eff1e8';
+      context.font = '700 30px "Barlow Condensed", sans-serif';
+      context.fillText('AIRCRAFT DISABLED', flightWidth / 2, flightHeight / 2 - 5);
+      context.fillStyle = '#d3f36b';
+      context.font = '10px "DM Mono", monospace';
+      context.fillText('SELECT RELAUNCH TO FLY AGAIN', flightWidth / 2, flightHeight / 2 + 20);
+    }
+
+    function drawFlightScene(now) {
+      drawTerrain(now);
+      aircraft.obstacles.forEach((obstacle) => drawStorm(obstacle, now));
+      drawAircraft(now);
+      if (aircraft.gameOver) drawGameOver(now);
+    }
+
+    function drawHealthGraph() {
+      const context = healthContext;
+      if (!context || !chartWidth || !chartHeight) return;
+      context.clearRect(0, 0, chartWidth, chartHeight);
+      context.strokeStyle = 'rgba(239, 241, 232, .12)';
+      context.lineWidth = 1;
+      for (let row = 1; row < 4; row++) {
+        const y = (chartHeight / 4) * row;
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(chartWidth, y);
+        context.stroke();
+      }
+      const values = aircraft.healthHistory;
+      if (values.length < 2) return;
+      const color = aircraft.health < 40 ? '#f2784b' : '#d3f36b';
+      context.beginPath();
+      values.forEach((value, index) => {
+        const x = (index / (values.length - 1)) * chartWidth;
+        const y = chartHeight - (value / 100) * (chartHeight - 4) - 2;
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.stroke();
+      const lastValue = values[values.length - 1];
+      context.beginPath();
+      context.arc(chartWidth, chartHeight - (lastValue / 100) * (chartHeight - 4) - 2, 3, 0, Math.PI * 2);
+      context.fillStyle = color;
+      context.fill();
+    }
+
+    function updateHealthDisplay() {
+      const health = Math.round(aircraft.health);
+      document.querySelector('#health-value').textContent = health;
+      document.querySelector('#health-bar').style.width = `${health}%`;
+      document.querySelector('#health-track').classList.toggle('damaged', health < 45);
+      document.querySelector('#health-state').textContent = health > 70 ? 'NOMINAL' : health > 30 ? 'DAMAGED' : 'CRITICAL';
+      document.querySelector('#flight-score').textContent = String(aircraft.score).padStart(4, '0');
+      document.querySelector('#health-chart').setAttribute('aria-label', `Aircraft health history. Current health ${health} percent.`);
+      document.querySelector('#health-history-start').textContent = aircraft.elapsed > 60 ? '60 SEC AGO' : 'START';
+    }
+
+    function resetFlight() {
+      aircraft.health = 100;
+      aircraft.score = 0;
+      aircraft.velocityX = 0;
+      aircraft.velocityY = 0;
+      aircraft.elapsed = 0;
+      aircraft.scroll = 0;
+      aircraft.obstacles = [];
+      aircraft.healthHistory = [100];
+      aircraft.nextHazard = 1.6;
+      aircraft.lastHit = -2000;
+      aircraft.gameOver = false;
+      flightScreen.classList.remove('destroyed');
+      aircraft.x = flightWidth * .25;
+      aircraft.y = flightHeight * .52;
+      lastHealthSample = 0;
+      flightClock.textContent = '00:00';
+      updateHealthDisplay();
+      drawHealthGraph();
+      flightCanvas.focus({ preventScroll: true });
+    }
+
+    function updateFlight(delta, now) {
+      if (aircraft.gameOver || !flightWidth || !flightHeight) return;
+      const speedTuning = Number(document.querySelector('#build-speed').value);
+      const worldSpeed = 155 + speedTuning * 13;
+      const motionScale = reducedMotion ? .6 : 1;
+      aircraft.elapsed += delta;
+      aircraft.scroll += worldSpeed * delta * motionScale;
+      const horizontal = Number(flightInputs.right) - Number(flightInputs.left);
+      const vertical = Number(flightInputs.down) - Number(flightInputs.up);
+      const directionScale = horizontal && vertical ? .707 : 1;
+      const handling = Number(document.querySelector('#build-handling').value);
+      const acceleration = 1900 + handling * 200;
+      const maxSpeed = 540 + handling * 62;
+      const drift = Math.exp(-7 * delta);
+      aircraft.velocityX = Math.max(-maxSpeed, Math.min(maxSpeed, aircraft.velocityX + horizontal * acceleration * directionScale * delta));
+      aircraft.velocityY = Math.max(-maxSpeed, Math.min(maxSpeed, aircraft.velocityY + vertical * acceleration * directionScale * delta));
+      if (!horizontal) aircraft.velocityX *= drift;
+      if (!vertical) aircraft.velocityY *= drift;
+      aircraft.x = Math.max(32, Math.min(flightWidth - 38, aircraft.x + aircraft.velocityX * delta));
+      aircraft.y = Math.max(40, Math.min(flightHeight - 40, aircraft.y + aircraft.velocityY * delta));
+      if (aircraft.x <= 32 || aircraft.x >= flightWidth - 38) aircraft.velocityX = 0;
+      if (aircraft.y <= 40 || aircraft.y >= flightHeight - 40) aircraft.velocityY = 0;
+      fallbackJet.style.setProperty('--plane-x', `${aircraft.x}px`);
+      fallbackJet.style.setProperty('--plane-y', `${aircraft.y}px`);
+      fallbackJet.style.setProperty('--plane-tilt', `${vertical * -8}deg`);
+
+      if (!flightScreen.classList.contains('webgl-live')) {
+        if (aircraft.elapsed >= aircraft.nextHazard) {
+          aircraft.obstacles.push({ x: flightWidth + 32, y: flightHeight * (.2 + Math.random() * .58), radius: 15 + Math.random() * 10, phase: Math.random() * Math.PI * 2 });
+          aircraft.nextHazard += Math.max(.92, 1.65 - aircraft.elapsed * .009);
+        }
+
+        aircraft.obstacles = aircraft.obstacles.filter((obstacle) => {
+          obstacle.x -= worldSpeed * delta * motionScale;
+          if (Math.abs(obstacle.x - aircraft.x) < obstacle.radius + 16 && Math.abs(obstacle.y - aircraft.y) < obstacle.radius * .72 + 14 && now - aircraft.lastHit > 1000) {
+            aircraft.health = Math.max(0, aircraft.health - 20);
+            aircraft.lastHit = now;
+            updateHealthDisplay();
+            if (aircraft.health === 0) aircraft.gameOver = true;
+          }
+          if (obstacle.x < aircraft.x - 30) {
+            aircraft.score += 100;
+            updateHealthDisplay();
+            return false;
+          }
+          return true;
+        });
+      }
+
+      if (aircraft.elapsed - lastHealthSample >= .4) {
+        lastHealthSample = aircraft.elapsed;
+        aircraft.healthHistory.push(aircraft.health);
+        if (aircraft.healthHistory.length > 150) aircraft.healthHistory.shift();
+      }
+      const clockText = `${String(Math.floor(aircraft.elapsed / 60)).padStart(2, '0')}:${String(Math.floor(aircraft.elapsed % 60)).padStart(2, '0')}`;
+      if (flightClock.textContent !== clockText) flightClock.textContent = clockText;
+      if (now - lastChartDraw > 220) {
+        drawHealthGraph();
+        lastChartDraw = now;
+      }
+    }
+
+    function flightFrame(now) {
+      const delta = Math.min((now - previousFrame) / 1000, .05);
+      previousFrame = now;
+      updateFlight(delta, now);
+      if (aircraft.gameOver) flightScreen.classList.add('destroyed');
+      if (flightContext && flightWidth > 0 && flightHeight > 0) {
+        drawFlightScene(now);
+        document.querySelector('.flight-screen').classList.add('is-live');
+        if (healthContext && chartWidth > 0 && chartHeight > 0) document.querySelector('.game-panel').classList.add('chart-live');
+      }
+      requestFrame(flightFrame);
+    }
+
+    const keyDirections = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
+    const codeDirections = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+    function flightKeyDown(event) {
+      const direction = keyDirections[(event.key || '').toLowerCase()] || codeDirections[event.code];
+      const typing = event.target?.closest?.('input, textarea, select, [contenteditable="true"]') || event.target?.isContentEditable;
+      if (!direction || typing) return;
+      event.preventDefault();
+      flightInputs[direction] = true;
+    }
+    function flightKeyUp(event) {
+      const direction = keyDirections[(event.key || '').toLowerCase()] || codeDirections[event.code];
+      if (direction) flightInputs[direction] = false;
+    }
+    window.addEventListener('keydown', flightKeyDown, true);
+    window.addEventListener('keyup', flightKeyUp, true);
+    window.addEventListener('blur', () => Object.keys(flightInputs).forEach((direction) => { flightInputs[direction] = false; }));
+    document.querySelectorAll('[data-direction]').forEach((button) => {
+      const direction = button.dataset.direction;
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        flightInputs[direction] = true;
+        button.setPointerCapture(event.pointerId);
+      });
+      const release = () => { flightInputs[direction] = false; };
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('lostpointercapture', release);
+    });
+    flightCanvas.addEventListener('click', () => flightCanvas.focus({ preventScroll: true }));
+    document.querySelector('#reset-flight').addEventListener('click', resetFlight);
+    window.addEventListener('resize', resizeFlight);
+    resizeFlight();
+    updateHealthDisplay();
+    drawHealthGraph();
+    window.flightGameState = {
+      aircraft,
+      inputs: flightInputs,
+      get width() { return flightWidth; },
+      get height() { return flightHeight; },
+      refreshHealth: updateHealthDisplay
+    };
+    requestFrame(flightFrame);
   </script>
+  <script type="module" src="flight-3d.js"></script>
 </body>
 </html>
