@@ -15,13 +15,24 @@ async function initializeFlight3D() {
     const camera = new THREE.PerspectiveCamera(54, 1, .1, 420);
     const cameraTarget = new THREE.Vector3();
     const cameraLookTarget = new THREE.Vector3();
-    const settings = { segmentLength: 64, segmentCount: 7, speed: 23, elapsed: 0, nextRing: 1.8, lastHit: -2000 };
+    const settings = { segmentLength: 125, segmentCount: 10, speed: 23, elapsed: 0, lastHit: -2000 };
     const terrainStyles = [
       { name: 'ALPINE PASS', sky: '#8faeae', low: '#304b48', high: '#8d9a8b', peak: 12 },
       { name: 'RED CANYON', sky: '#d8946f', low: '#613d36', high: '#bd7758', peak: 10 },
       { name: 'ARCTIC RIDGE', sky: '#a7c3ca', low: '#465c68', high: '#d3ddd8', peak: 13 },
       { name: 'COASTAL RUN', sky: '#77aeb2', low: '#286064', high: '#81a18e', peak: 5 }
     ];
+    const targetSchedule = [
+      { at: 1.8, x: -5.2, y: 1.7, velocityX: 1.05, velocityY: -.12 },
+      { at: 3.7, x: 5.1, y: -1.6, velocityX: -.9, velocityY: .16 },
+      { at: 5.6, x: -2.7, y: -2.1, velocityX: .72, velocityY: .22 },
+      { at: 7.5, x: 3.8, y: 2.1, velocityX: -1.12, velocityY: -.18 },
+      { at: 9.4, x: -7.1, y: .2, velocityX: 1.2, velocityY: -.08 },
+      { at: 11.3, x: 6.4, y: -2.7, velocityX: -.78, velocityY: .18 },
+      { at: 13.2, x: -.8, y: 2.8, velocityX: .58, velocityY: -.24 },
+      { at: 15.1, x: 7.8, y: 1.1, velocityX: -1.32, velocityY: -.12 }
+    ];
+    let nextTargetIndex = 0;
     let activeTerrain = -1;
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -47,8 +58,7 @@ async function initializeFlight3D() {
     scene.add(sun);
 
     const cloudMaterial = new THREE.MeshLambertMaterial({ color: 0xe7eeea, transparent: true, opacity: .6 });
-    const clouds = [];
-    for (let index = 0; index < 11; index++) {
+    for (let index = 0; index < 20; index++) {
       const cloud = new THREE.Group();
       for (let puff = 0; puff < 3; puff++) {
         const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), cloudMaterial);
@@ -56,10 +66,8 @@ async function initializeFlight3D() {
         mesh.position.set(puff * 1.7 - 1.7, puff % 2 ? .18 : 0, 0);
         cloud.add(mesh);
       }
-      cloud.position.set((index % 2 ? -1 : 1) * (22 + index % 4 * 5), 8 + index % 3 * 3, -18 - index * 24);
-      cloud.userData.speed = .7 + index % 3 * .15;
+      cloud.position.set((index % 2 ? -1 : 1) * (22 + index % 5 * 5), 8 + index % 4 * 3, -18 - index * 16);
       scene.add(cloud);
-      clouds.push(cloud);
     }
 
     const jet = new THREE.Group();
@@ -127,12 +135,200 @@ async function initializeFlight3D() {
     jet.add(canopy);
     jet.position.set(0, .4, 0);
     scene.add(jet);
+
+    const gunMaterial = new THREE.MeshStandardMaterial({ color: '#202a26', metalness: .8, roughness: .28 });
+    const gunTurret = new THREE.Group();
+    gunTurret.position.set(0, -.22, -1.88);
+    jet.add(gunTurret);
+    const gunMount = new THREE.Mesh(new THREE.BoxGeometry(.34, .15, .4), darkMetal);
+    gunMount.position.z = -.1;
+    gunTurret.add(gunMount);
+    const gunBarrel = new THREE.Mesh(new THREE.CylinderGeometry(.055, .07, .9, 8), gunMaterial);
+    gunBarrel.rotation.x = -Math.PI / 2;
+    gunBarrel.position.z = -.55;
+    gunTurret.add(gunBarrel);
+    const muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(.15, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd275, transparent: true, opacity: .9 }));
+    muzzleFlash.position.z = -.99;
+    muzzleFlash.visible = false;
+    gunTurret.add(muzzleFlash);
+
+    const targets = [];
+    const projectiles = [];
+    const targetPaint = new THREE.MeshStandardMaterial({ color: '#f2784b', emissive: '#581b0c', emissiveIntensity: .35, metalness: .35, roughness: .42, flatShading: true });
+    const targetTrim = new THREE.MeshStandardMaterial({ color: '#27342f', metalness: .65, roughness: .3, flatShading: true });
+    const targetWingShape = new THREE.Shape();
+    targetWingShape.moveTo(0, 1.1);
+    targetWingShape.lineTo(2.6, -.28);
+    targetWingShape.lineTo(2.25, -.78);
+    targetWingShape.lineTo(.35, -.52);
+    targetWingShape.lineTo(0, -.95);
+    targetWingShape.lineTo(-.35, -.52);
+    targetWingShape.lineTo(-2.25, -.78);
+    targetWingShape.lineTo(-2.6, -.28);
+    targetWingShape.closePath();
+    const targetWingGeometry = new THREE.ExtrudeGeometry(targetWingShape, { depth: .1, bevelEnabled: false });
+    const targetBodyGeometry = new THREE.CylinderGeometry(.2, .28, 2.1, 8);
+    const targetNoseGeometry = new THREE.ConeGeometry(.21, .72, 8);
+    const projectileGeometry = new THREE.CylinderGeometry(.025, .025, 1.25, 6);
+    const playerProjectileMaterial = new THREE.MeshBasicMaterial({ color: '#ffe6a1', toneMapped: false });
+    const enemyProjectileMaterial = new THREE.MeshBasicMaterial({ color: '#ff634f', toneMapped: false });
+    const aimReticle = document.querySelector('#aim-reticle');
+    const aimPointer = new THREE.Vector2();
+    const aimRaycaster = new THREE.Raycaster();
+    const aimWorldPoint = new THREE.Vector3();
+    let triggerHeld = false;
+    let fireRequested = false;
+    let nextPlayerShotAt = 0;
+
+    function spawnTarget(profile) {
+      const target = new THREE.Group();
+      const targetMaterial = targetPaint.clone();
+      const wings = new THREE.Mesh(targetWingGeometry, targetMaterial);
+      wings.rotation.x = -Math.PI / 2;
+      wings.position.y = -.02;
+      target.add(wings);
+      const body = new THREE.Mesh(targetBodyGeometry, targetMaterial);
+      body.rotation.x = -Math.PI / 2;
+      target.add(body);
+      const nose = new THREE.Mesh(targetNoseGeometry, targetMaterial);
+      nose.rotation.x = -Math.PI / 2;
+      nose.position.z = -1.3;
+      target.add(nose);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(.9, .08, .42), targetTrim);
+      tail.position.set(0, .12, .8);
+      target.add(tail);
+      const turret = new THREE.Group();
+      turret.position.set(0, .34, -.08);
+      const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(.24, .3, .16, 8), targetTrim);
+      turret.add(turretBase);
+      const turretBarrel = new THREE.Mesh(new THREE.CylinderGeometry(.045, .055, .72, 8), gunMaterial);
+      turretBarrel.rotation.x = -Math.PI / 2;
+      turretBarrel.position.z = -.37;
+      turret.add(turretBarrel);
+      target.add(turret);
+      target.position.set(profile.x, profile.y, -105);
+      target.rotation.y = Math.PI;
+      target.userData.turret = turret;
+      target.userData.paint = targetMaterial;
+      target.userData.velocityX = profile.velocityX;
+      target.userData.velocityY = profile.velocityY;
+      target.userData.health = 2;
+      target.userData.nextShotAt = performance.now() + 700;
+      target.userData.shotsRemaining = 3;
+      scene.add(target);
+      targets.push(target);
+    }
+
+    function removeTarget(index) {
+      targets[index].userData.paint.dispose();
+      scene.remove(targets[index]);
+      targets.splice(index, 1);
+    }
+
+    function clearTargetsAndShots() {
+      targets.forEach((target) => {
+        scene.remove(target);
+        target.userData.paint.dispose();
+      });
+      projectiles.forEach((projectile) => scene.remove(projectile));
+      targets.length = 0;
+      projectiles.length = 0;
+    }
+
+    function updateAim(event) {
+      const bounds = screen.getBoundingClientRect();
+      aimPointer.set(
+        ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+        -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+      );
+      aimReticle.style.left = `${event.clientX - bounds.left}px`;
+      aimReticle.style.top = `${event.clientY - bounds.top}px`;
+      screen.classList.add('aiming');
+    }
+
+    function findAimPoint() {
+      camera.updateMatrixWorld(true);
+      aimRaycaster.setFromCamera(aimPointer, camera);
+      const directionZ = aimRaycaster.ray.direction.z;
+      if (Math.abs(directionZ) < .0001) return false;
+      const distance = (-180 - aimRaycaster.ray.origin.z) / directionZ;
+      if (distance <= 0) return false;
+      aimRaycaster.ray.at(distance, aimWorldPoint);
+      return true;
+    }
+
+    function createProjectile(origin, direction, team) {
+      const material = team === 'player' ? playerProjectileMaterial : enemyProjectileMaterial;
+      const projectile = new THREE.Mesh(projectileGeometry, material);
+      projectile.position.copy(origin);
+      projectile.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+      projectile.userData.velocity = direction.clone().multiplyScalar(team === 'player' ? 155 : 74);
+      projectile.userData.team = team;
+      projectile.userData.life = team === 'player' ? 2.2 : 4;
+      scene.add(projectile);
+      projectiles.push(projectile);
+      return projectile;
+    }
+
+    function segmentDistanceSquared(start, end, point) {
+      const segment = end.clone().sub(start);
+      const lengthSquared = segment.lengthSq();
+      const fraction = lengthSquared ? THREE.MathUtils.clamp(point.clone().sub(start).dot(segment) / lengthSquared, 0, 1) : 0;
+      return point.distanceToSquared(start.clone().addScaledVector(segment, fraction));
+    }
+
+    function updatePlayerGun(now, delta) {
+      if (flight.aircraft.gameOver) {
+        triggerHeld = false;
+        fireRequested = false;
+        return;
+      }
+      if (!findAimPoint()) return;
+      jet.updateMatrixWorld(true);
+      const localAimPoint = jet.worldToLocal(aimWorldPoint.clone());
+      const localAimDirection = localAimPoint.sub(gunTurret.position);
+      const horizontalDistance = Math.hypot(localAimDirection.x, localAimDirection.z);
+      const desiredYaw = Math.atan2(-localAimDirection.x, -localAimDirection.z);
+      const desiredPitch = Math.atan2(localAimDirection.y, horizontalDistance);
+      gunTurret.rotation.y = dampAngle(gunTurret.rotation.y, desiredYaw, 14, delta);
+      gunTurret.rotation.x = THREE.MathUtils.damp(gunTurret.rotation.x, desiredPitch, 14, delta);
+      jet.updateMatrixWorld(true);
+      const shouldFire = fireRequested || triggerHeld && now >= nextPlayerShotAt;
+      fireRequested = false;
+      if (!shouldFire || now < nextPlayerShotAt) return;
+      const muzzle = gunTurret.localToWorld(new THREE.Vector3(0, 0, -.99));
+      createProjectile(muzzle, aimWorldPoint.clone().sub(muzzle).normalize(), 'player');
+      muzzleFlash.visible = true;
+      muzzleFlash.userData.hideAt = now + 65;
+      nextPlayerShotAt = now + 145;
+    }
+
+    function dampAngle(current, target, smoothing, delta) {
+      const difference = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+      return current + difference * (1 - Math.exp(-smoothing * delta));
+    }
+
+    screen.addEventListener('pointermove', updateAim);
+    screen.addEventListener('pointerleave', () => screen.classList.remove('aiming'));
+    screen.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || flight.aircraft.gameOver || !screen.classList.contains('webgl-live')) return;
+      event.preventDefault();
+      updateAim(event);
+      triggerHeld = true;
+      fireRequested = true;
+    });
+    window.addEventListener('pointerup', () => { triggerHeld = false; });
+    window.addEventListener('pointercancel', () => { triggerHeld = false; });
+    window.addEventListener('blur', () => { triggerHeld = false; });
+
     let explosion = null;
-    let hasExploded = false;
+    let explosionPlayed = false;
 
     function triggerExplosion() {
       jet.visible = false;
       screen.classList.add('destroyed');
+      projectiles.forEach((projectile) => scene.remove(projectile));
+      projectiles.length = 0;
       const group = new THREE.Group();
       group.position.copy(jet.position);
       const coreMaterial = new THREE.MeshBasicMaterial({ color: 0xffb05c, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -150,7 +346,7 @@ async function initializeFlight3D() {
       }
       scene.add(group);
       explosion = { group, core, coreMaterial, sparks, startedAt: performance.now() };
-      hasExploded = true;
+      explosionPlayed = true;
     }
 
     function clearExplosion() {
@@ -164,10 +360,28 @@ async function initializeFlight3D() {
         });
       }
       explosion = null;
-      hasExploded = false;
       jet.visible = true;
       screen.classList.remove('destroyed');
     }
+
+    function resetSortie() {
+      clearExplosion();
+      explosionPlayed = false;
+      settings.elapsed = 0;
+      settings.lastHit = -2000;
+      nextTargetIndex = 0;
+      nextPlayerShotAt = 0;
+      triggerHeld = false;
+      fireRequested = false;
+      gunTurret.rotation.set(0, 0, 0);
+      muzzleFlash.visible = false;
+      terrainSegments.forEach((group) => { group.position.z = group.userData.startZ; });
+      activeTerrain = -1;
+      setTerrain(0);
+      clearTargetsAndShots();
+    }
+
+    window.addEventListener('flightreset', resetSortie);
 
     function animateExplosion(now, delta) {
       if (!explosion) return;
@@ -237,23 +451,12 @@ async function initializeFlight3D() {
     for (let index = 0; index < settings.segmentCount; index++) {
       const group = new THREE.Group();
       group.position.z = -index * settings.segmentLength;
+      group.userData.startZ = group.position.z;
       group.userData.segmentIndex = index;
       const mesh = new THREE.Mesh(makeTerrainGeometry(index % terrainStyles.length, index), terrainMaterial);
       group.add(mesh);
       scene.add(group);
       terrainSegments.push(group);
-    }
-
-    const ringGeometry = new THREE.TorusGeometry(4.2, .16, 8, 48);
-    const ringMaterial = new THREE.MeshStandardMaterial({ color: '#ff9468', emissive: '#5d1d0d', emissiveIntensity: .65, metalness: .25, roughness: .35 });
-    const rings = [];
-
-    function spawnRing() {
-      const ring = new THREE.Mesh(ringGeometry, ringMaterial.clone());
-      ring.position.set((Math.random() - .5) * 12, Math.random() * 5.6 - 2.8, -105);
-      ring.userData.checked = false;
-      scene.add(ring);
-      rings.push(ring);
     }
 
     function setTerrain(index) {
@@ -263,11 +466,6 @@ async function initializeFlight3D() {
       scene.background.set(style.sky);
       scene.fog.color.set(style.sky);
       document.querySelector('#terrain-name').textContent = style.name;
-      terrainSegments.forEach((group) => {
-        const mesh = group.children[0];
-        mesh.geometry.dispose();
-        mesh.geometry = makeTerrainGeometry(index, group.userData.segmentIndex);
-      });
     }
 
     function resize() {
@@ -286,34 +484,18 @@ async function initializeFlight3D() {
     function animate(now) {
       const delta = Math.min((now - lastFrame) / 1000, .05);
       lastFrame = now;
-      settings.elapsed += delta;
       const state = flight.aircraft;
-      if (state.gameOver && !hasExploded) triggerExplosion();
-      if (!state.gameOver && hasExploded) {
-        clearExplosion();
-        settings.elapsed = 0;
-        settings.nextRing = 1.8;
-        settings.lastHit = -2000;
-        rings.forEach((ring) => {
-          scene.remove(ring);
-          ring.material.dispose();
-        });
-        rings.length = 0;
-      }
-      const terrainIndex = Math.floor(settings.elapsed / 16) % terrainStyles.length;
+      if (!state.gameOver) settings.elapsed += delta;
+      if (state.gameOver && !explosionPlayed) triggerExplosion();
+      const terrainIndex = Math.min(terrainStyles.length - 1, Math.floor(settings.elapsed / 16));
       setTerrain(terrainIndex);
 
       const speedTuning = Number(document.querySelector('#build-speed').value);
-      const travelSpeed = settings.speed + speedTuning * .7;
+      const throttleFactor = .75 + Number(document.querySelector('#throttle').value) / 100 * .5;
+      const modeMultiplier = { CRUISE: 1, COMBAT: 1.22, BURN: 1.58 }[document.querySelector('.mode-switch button.active')?.dataset.mode] || 1;
+      const travelSpeed = state.gameOver ? 0 : (settings.speed + speedTuning * .7) * throttleFactor * modeMultiplier;
       terrainSegments.forEach((group) => {
-        group.position.z += travelSpeed * delta;
-        if (group.position.z > settings.segmentLength) {
-          group.position.z -= settings.segmentLength * settings.segmentCount;
-          group.userData.segmentIndex += settings.segmentCount;
-          const mesh = group.children[0];
-          mesh.geometry.dispose();
-          mesh.geometry = makeTerrainGeometry(terrainIndex, group.userData.segmentIndex);
-        }
+        if (group.position.z <= settings.segmentLength) group.position.z += travelSpeed * delta;
       });
 
       const width = Math.max(1, flight.width);
@@ -329,13 +511,9 @@ async function initializeFlight3D() {
       paint.color.set(getComputedStyle(document.documentElement).getPropertyValue('--jet-paint').trim() || '#d3f36b');
       const activeMode = document.querySelector('.mode-switch button.active')?.dataset.mode;
       const burning = activeMode === 'BURN';
-      afterburnerFlames.forEach((flame, index) => {
+      afterburnerFlames.forEach((flame) => {
         flame.visible = burning;
-        flame.scale.y = burning ? .8 + Math.sin(now * .025 + index) * .25 : .01;
-      });
-      clouds.forEach((cloud) => {
-        cloud.position.z += travelSpeed * cloud.userData.speed * delta;
-        if (cloud.position.z > 18) cloud.position.z = -190 - Math.random() * 45;
+        flame.scale.y = burning ? 1 : .01;
       });
       const cameraShake = now - state.lastHit < 420 ? Math.sin(now * .045) * .14 : 0;
       cameraTarget.set(planeX * .22 - bank * 1.3, 4.2 + planeY * .22 + Math.abs(bank) * .7 + cameraShake, 10.5);
@@ -345,41 +523,82 @@ async function initializeFlight3D() {
       camera.rotateZ(-bank * .2);
       camera.fov = THREE.MathUtils.damp(camera.fov, 54 + Math.abs(state.velocityX) / 1050 * 8, 3, delta);
       camera.updateProjectionMatrix();
+      updatePlayerGun(now, delta);
 
-      if (settings.elapsed >= settings.nextRing) {
-        spawnRing();
-        settings.nextRing += Math.max(1.05, 1.9 - settings.elapsed * .006);
+      if (!state.gameOver && nextTargetIndex < targetSchedule.length && settings.elapsed >= targetSchedule[nextTargetIndex].at) {
+        spawnTarget(targetSchedule[nextTargetIndex]);
+        nextTargetIndex++;
       }
-      for (let index = rings.length - 1; index >= 0; index--) {
-        const ring = rings[index];
-        ring.position.z += travelSpeed * delta;
-        ring.rotation.z += delta * .35;
-        if (ring.position.z > -1 && !ring.userData.checked) {
-          ring.userData.checked = true;
-          const gateDistance = Math.hypot(ring.position.x - planeX, ring.position.y - planeY);
-          if (gateDistance < 2.8) {
-            ring.material.color.set('#d3f36b');
-            ring.material.emissive.set('#5b7022');
-            state.score += 250;
+      for (let index = targets.length - 1; index >= 0; index--) {
+        if (state.gameOver) break;
+        const target = targets[index];
+        target.position.z += travelSpeed * .78 * delta;
+        target.position.x += target.userData.velocityX * delta;
+        target.position.y += target.userData.velocityY * delta;
+        target.rotation.z = -target.userData.velocityX * .035;
+        target.updateMatrixWorld(true);
+        const playerLocalPosition = target.worldToLocal(jet.position.clone());
+        const turretDirection = playerLocalPosition.sub(target.userData.turret.position);
+        const turretHorizontal = Math.hypot(turretDirection.x, turretDirection.z);
+        const turretYaw = Math.atan2(-turretDirection.x, -turretDirection.z);
+        const turretPitch = Math.atan2(turretDirection.y, turretHorizontal);
+        target.userData.turret.rotation.y = dampAngle(target.userData.turret.rotation.y, turretYaw, 5, delta);
+        target.userData.turret.rotation.x = THREE.MathUtils.damp(target.userData.turret.rotation.x, turretPitch, 5, delta);
+        target.updateMatrixWorld(true);
+        if (target.userData.shotsRemaining > 0 && now >= target.userData.nextShotAt && target.position.z < -8) {
+          const enemyMuzzle = target.userData.turret.localToWorld(new THREE.Vector3(0, 0, -.74));
+          const playerLead = jet.position.clone().add(new THREE.Vector3(state.velocityX / width * 12, -state.velocityY / height * 7, 0));
+          createProjectile(enemyMuzzle, playerLead.sub(enemyMuzzle).normalize(), 'enemy');
+          target.userData.shotsRemaining--;
+          target.userData.nextShotAt = now + 850;
+        }
+        if (target.position.z > -3) {
+          if (Math.hypot(target.position.x - planeX, target.position.y - planeY) < 2.8 && now - settings.lastHit > 1000) {
+            state.health = Math.max(0, state.health - 15);
+            state.lastHit = now;
+            settings.lastHit = now;
             flight.refreshHealth();
-          } else if (gateDistance < 4.8) {
-            if (now - settings.lastHit > 1000) {
-              ring.material.color.set('#f2784b');
-              ring.material.emissive.set('#702713');
-              state.health = Math.max(0, state.health - 10);
-              state.lastHit = now;
-              settings.lastHit = now;
-              flight.refreshHealth();
-              if (state.health === 0) state.gameOver = true;
-            }
+            if (state.health === 0) state.gameOver = true;
           }
-        }
-        if (ring.position.z > 14) {
-          scene.remove(ring);
-          ring.material.dispose();
-          rings.splice(index, 1);
+          removeTarget(index);
         }
       }
+      for (let index = projectiles.length - 1; index >= 0; index--) {
+        if (state.gameOver) break;
+        const projectile = projectiles[index];
+        const previousPosition = projectile.position.clone();
+        projectile.position.addScaledVector(projectile.userData.velocity, delta);
+        projectile.userData.life -= delta;
+        let hit = false;
+        if (projectile.userData.team === 'player') {
+          const hitIndex = targets.findIndex((target) => segmentDistanceSquared(previousPosition, projectile.position, target.position) < 1.8 * 1.8);
+          if (hitIndex !== -1) {
+            const target = targets[hitIndex];
+            target.userData.health--;
+            target.userData.paint.emissive.set(target.userData.health > 0 ? '#e5b34e' : '#f2784b');
+            target.userData.paint.emissiveIntensity = .9;
+            state.score += 150;
+            if (target.userData.health <= 0) {
+              removeTarget(hitIndex);
+              state.score += 350;
+            }
+            flight.refreshHealth();
+            hit = true;
+          }
+        } else if (segmentDistanceSquared(previousPosition, projectile.position, jet.position) < 1.55 * 1.55 && now - settings.lastHit > 700) {
+          state.health = Math.max(0, state.health - 10);
+          state.lastHit = now;
+          settings.lastHit = now;
+          flight.refreshHealth();
+          if (state.health === 0) state.gameOver = true;
+          hit = true;
+        }
+        if (hit || projectile.userData.life <= 0 || projectile.position.z < -240 || projectile.position.z > 4) {
+          scene.remove(projectile);
+          projectiles.splice(index, 1);
+        }
+      }
+      if (muzzleFlash.visible && now >= muzzleFlash.userData.hideAt) muzzleFlash.visible = false;
 
       animateExplosion(now, delta);
       renderer.render(scene, camera);

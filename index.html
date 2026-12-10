@@ -258,6 +258,25 @@
     .leader-jet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .leader-time { color: #596156; }
     .leader-empty { color: #687066; font: 9px/1.6 var(--mono); }
+    .jet-library { padding: 66px 9.5vw 74px; color: var(--paper); background: #18211e; }
+    .library-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px; padding: 21px 0 17px; border-top: 1px solid var(--line); }
+    .library-search { display: grid; gap: 8px; max-width: 560px; }
+    .library-search label, .library-count { color: var(--muted); font: 9px var(--mono); letter-spacing: .7px; }
+    .library-search input { width: 100%; min-height: 43px; padding: 0 13px; color: var(--paper); background: #0e1311; border: 1px solid var(--line); outline: 0; font: 12px var(--mono); }
+    .library-search input:focus { border-color: var(--lime); }
+    .library-count { padding-bottom: 12px; text-align: right; }
+    .jet-library-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+    .jet-fact { min-height: 190px; padding: 20px; background: #18211e; }
+    .jet-fact[hidden] { display: none; }
+    .jet-fact header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 11px; }
+    .jet-fact h3 { margin: 0; font: 600 22px/.95 var(--display); text-transform: uppercase; }
+    .jet-fact header span { color: var(--lime); font: 8px var(--mono); text-align: right; }
+    .jet-fact dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .jet-fact dt { color: var(--muted); font: 8px var(--mono); }
+    .jet-fact dd { margin: 4px 0 0; font: 10px var(--mono); }
+    .jet-fact p { margin: 12px 0 0; color: #c1c9bf; font-size: 10px; line-height: 1.7; }
+    .library-empty { grid-column: 1 / -1; padding: 28px; color: var(--muted); font: 10px var(--mono); }
+    .library-empty[hidden] { display: none; }
     .flight-game { padding: 61px 9.5vw 64px; background: #101513; }
     .flight-game .section-heading { align-items: center; }
     .flight-game .section-heading h2 { font-size: 39px; }
@@ -266,21 +285,26 @@
     .flight-screen { min-width: 0; position: relative; overflow: hidden; border: 1px solid rgba(211,243,107,.35); background: #34494a; }
     .flight-fallback { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 74% 23%, rgba(245,220,155,.9) 0 2%, rgba(245,220,155,.25) 3%, transparent 17%), linear-gradient(180deg, #8faeae 0%, #c0bba0 63%, #536d72 100%); transition: opacity .3s ease; }
     .flight-fallback::before, .flight-fallback::after { position: absolute; inset: 45% -5% -5%; content: ""; }
-    .flight-fallback::before { background: #536d72; clip-path: polygon(0 45%, 12% 18%, 23% 39%, 39% 4%, 53% 37%, 68% 12%, 83% 41%, 100% 18%, 100% 100%, 0 100%); animation: terrain-drift 18s linear infinite alternate; }
-    .flight-fallback::after { inset: 63% -5% -5%; background: #34494d; clip-path: polygon(0 30%, 17% 8%, 35% 36%, 51% 2%, 68% 34%, 82% 10%, 100% 29%, 100% 100%, 0 100%); animation: terrain-drift 11s linear infinite alternate-reverse; }
-    .fallback-jet { position: absolute; z-index: 1; left: var(--plane-x, 22%); top: var(--plane-y, 50%); width: 82px; height: 58px; fill: var(--jet-paint, var(--lime)); filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); transform: translate(-50%, -50%) rotate(var(--plane-tilt, 0deg)); animation: fallback-flight 2s ease-in-out infinite; }
+    .flight-fallback::before { background: #536d72; clip-path: polygon(0 45%, 12% 18%, 23% 39%, 39% 4%, 53% 37%, 68% 12%, 83% 41%, 100% 18%, 100% 100%, 0 100%); }
+    .flight-fallback::after { inset: 63% -5% -5%; background: #34494d; clip-path: polygon(0 30%, 17% 8%, 35% 36%, 51% 2%, 68% 34%, 82% 10%, 100% 29%, 100% 100%, 0 100%); }
+    .fallback-jet { position: absolute; z-index: 1; left: var(--plane-x, 22%); top: var(--plane-y, 50%); width: 82px; height: 58px; fill: var(--jet-paint, var(--lime)); filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); transform: translate(-50%, -50%) rotate(var(--plane-tilt, 0deg)); }
     .flight-screen.is-live .flight-fallback { opacity: 0; }
     .three-flight { position: absolute; z-index: 2; inset: 0; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
     .three-flight canvas { display: block; width: 100%; height: 100%; }
     .flight-screen.webgl-live .three-flight { opacity: 1; }
     .flight-screen.webgl-live #flight-canvas { opacity: 0; }
     .screen-hud { z-index: 3; }
+    .aim-reticle { display: none; position: absolute; z-index: 3; width: 28px; height: 28px; border: 1px solid rgba(211,243,107,.9); border-radius: 50%; box-shadow: 0 0 9px rgba(211,243,107,.55); pointer-events: none; transform: translate(-50%, -50%); }
+    .aim-reticle::before, .aim-reticle::after { position: absolute; content: ""; background: var(--lime); }
+    .aim-reticle::before { width: 42px; height: 1px; left: -8px; top: 13px; }
+    .aim-reticle::after { width: 1px; height: 42px; left: 13px; top: -8px; }
+    .flight-screen.aiming .aim-reticle { display: block; }
+    .flight-screen.aiming { cursor: none; }
+    .flight-screen.aiming #flight-canvas { cursor: none; }
     .destroyed-overlay { position: absolute; z-index: 4; inset: 0; display: none; place-content: center; gap: 8px; padding: 20px; text-align: center; color: var(--paper); background: rgba(12, 16, 15, .55); pointer-events: none; }
     .flight-screen.destroyed .destroyed-overlay { display: grid; }
     .destroyed-overlay strong { color: #ff9a65; font: 700 34px/.95 var(--display); }
     .destroyed-overlay span { color: var(--lime); font: 9px var(--mono); letter-spacing: 1px; }
-    @keyframes fallback-flight { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
-    @keyframes terrain-drift { from { transform: translateX(0); } to { transform: translateX(-3%); } }
     #flight-canvas { display: block; width: 100%; aspect-ratio: 1.95; min-height: 250px; max-height: 510px; outline: 0; cursor: crosshair; }
     #flight-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--lime); }
     .screen-hud { pointer-events: none; position: absolute; inset: 14px 16px auto; display: flex; justify-content: space-between; gap: 15px; color: white; text-shadow: 0 1px 5px #111; font: 9px var(--mono); letter-spacing: .8px; }
@@ -325,6 +349,8 @@
       .hangar, .race-section { padding: 52px 7vw 58px; }
       .race-layout { grid-template-columns: 1fr; gap: 28px; }
       .leaderboard { padding: 20px 0 0; border-left: 0; border-top: 1px solid rgba(16,21,19,.2); }
+      .jet-library { padding: 52px 7vw 58px; }
+      .jet-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .flight-game { padding: 50px 7vw 54px; }
       .game-layout { grid-template-columns: 1fr; }
       .game-sidebar { display: grid; grid-template-columns: 1fr 1fr; }
@@ -333,8 +359,8 @@
     }
     @media (max-width: 520px) {
       .topbar { height: 64px; padding: 0 6vw; }
-      .top-nav { gap: 12px; margin-right: 14px; }
-      .top-nav a { font-size: 8px; }
+      .top-nav { gap: 8px; margin-right: 10px; }
+      .top-nav a { font-size: 7px; }
       .top-status { font-size: 8px; gap: 7px; }
       .top-status > span:nth-child(2) { display: none; }
       .top-index { display: none; }
@@ -362,6 +388,11 @@
       .race-actions { flex-direction: column; }
       .race-lane { grid-template-columns: 78px 1fr 34px; gap: 8px; }
       .race-status { max-width: 130px; line-height: 1.5; }
+      .jet-library { padding: 43px 6vw 48px; }
+      .library-tools { grid-template-columns: 1fr; gap: 8px; }
+      .library-count { padding: 0; text-align: left; }
+      .jet-library-grid { grid-template-columns: 1fr; }
+      .jet-fact { min-height: 0; }
       .flight-game { padding: 43px 6vw 48px; }
       .flight-game .section-heading { display: flex; align-items: center; }
       .flight-game .section-heading h2 { font-size: 32px; }
@@ -384,7 +415,7 @@
         <div class="brand-mark" aria-hidden="true">R</div>
         <div><div class="brand-name">FLIGHT DECK</div><div class="brand-sub">AIRCRAFT SYSTEMS / 01</div></div>
       </div>
-      <nav class="top-nav" aria-label="Main navigation"><a href="#flight-game">FLY</a><a href="#hangar">BUILD</a><a href="#race">RACE</a></nav>
+      <nav class="top-nav" aria-label="Main navigation"><a href="#flight-game">FLY</a><a href="#hangar">BUILD</a><a href="#race">RACE</a><a href="#jet-library">LIBRARY</a></nav>
       <div class="top-status"><span class="live-dot" aria-hidden="true"></span><span>SYSTEMS NOMINAL</span><span class="top-index">F-22A&nbsp; / &nbsp;USAF</span></div>
     </header>
 
@@ -416,8 +447,9 @@
       <div class="game-layout">
         <div class="flight-screen">
           <div class="flight-fallback" aria-hidden="true"><svg class="fallback-jet" viewBox="0 0 130 90"><path d="M124 45 83 37 66 5 54 9 60 39 24 31 10 17 4 22 17 43 9 46 17 51 4 68 10 73 24 59 60 53 54 81 66 85 83 53Z"/></svg></div>
-          <canvas id="flight-canvas" tabindex="0" aria-label="Live flight game. Use the arrow keys to steer and avoid storm rings." aria-describedby="flight-instructions"></canvas>
+          <canvas id="flight-canvas" tabindex="0" aria-label="Live flight game. Use the arrow keys to steer, aim with the mouse, and click to fire at flying targets." aria-describedby="flight-instructions"></canvas>
           <div class="three-flight" id="three-flight" aria-hidden="true"></div>
+          <div class="aim-reticle" id="aim-reticle" aria-hidden="true"></div>
           <div class="screen-hud"><span><strong id="jet-callout">NIGHTHAWK</strong> / F-22A</span><span class="screen-location"><strong id="terrain-name">ALPINE PASS</strong><br><span id="flight-clock">00:00</span></span></div>
           <div class="destroyed-overlay" role="status" aria-live="assertive"><strong>AIRCRAFT DESTROYED</strong><span>RELAUNCH TO FLY AGAIN</span></div>
         </div>
@@ -433,7 +465,7 @@
           </div>
           <div class="game-panel">
             <div class="game-panel-label">FLIGHT CONTROLS</div>
-            <p class="game-instructions" id="flight-instructions">Use the arrow keys anywhere on the page to steer and dodge storm rings. On touch screens, use the controls below.</p>
+            <p class="game-instructions" id="flight-instructions">Use the arrow keys anywhere on the page to steer. Aim with the mouse and click to fire at flying targets. On touch screens, use the controls below.</p>
             <div class="dpad" aria-label="Touch flight controls"><button type="button" data-direction="up" aria-label="Steer up">↑</button><button type="button" data-direction="left" aria-label="Steer left">←</button><button type="button" data-direction="down" aria-label="Steer down">↓</button><button type="button" data-direction="right" aria-label="Steer right">→</button></div>
             <button type="button" class="quiet-btn" id="reset-flight">RELAUNCH&nbsp; ↻</button>
           </div>
@@ -509,6 +541,31 @@
         <div class="spec-item"><span>COMBAT RADIUS</span><strong>460 NM</strong></div>
         <div class="spec-item"><span>SERVICE CEILING</span><strong>65,000 FT</strong></div>
         <div class="spec-item"><span>CREW</span><strong>1 PILOT</strong></div>
+      </div>
+    </section>
+
+    <section class="jet-library" id="jet-library" aria-labelledby="library-title">
+      <div class="section-heading">
+        <div><div class="section-kicker">04 / AIRCRAFT REFERENCE</div><h2 id="library-title">Fighter jet library.</h2></div>
+        <p>Search aircraft profiles and fighter-aviation fundamentals by name, country, role, or capability.</p>
+      </div>
+      <div class="library-tools">
+        <div class="library-search"><label for="jet-search">SEARCH AIRCRAFT</label><input id="jet-search" type="search" placeholder="Try stealth, multirole, France..." autocomplete="off"></div>
+        <output class="library-count" id="library-count" aria-live="polite">11 REFERENCE ENTRIES</output>
+      </div>
+      <div class="jet-library-grid" id="jet-library-grid">
+        <article class="jet-fact" data-search="f-22 raptor united states usa air superiority stealth fighter lockheed martin 1997 twin engine supercruise"><header><h3>F-22 Raptor</h3><span>UNITED STATES</span></header><dl><div><dt>ROLE</dt><dd>Air superiority</dd></div><div><dt>FIRST FLIGHT</dt><dd>1997</dd></div></dl><p>A low-observable fighter designed to gain and maintain control of the air. Combines internal weapons carriage, sensor fusion, and sustained supersonic cruise without afterburner.</p></article>
+        <article class="jet-fact" data-search="f-35 lightning ii united states usa multirole stealth strike lockheed martin 2006 sensors"><header><h3>F-35 Lightning II</h3><span>UNITED STATES</span></header><dl><div><dt>ROLE</dt><dd>Multirole</dd></div><div><dt>FIRST FLIGHT</dt><dd>2006</dd></div></dl><p>A family of low-observable aircraft built around shared avionics and sensor fusion. The A, B, and C variants are adapted for conventional runways, short takeoff and vertical landing, and carrier operations.</p></article>
+        <article class="jet-fact" data-search="f-15 eagle united states usa air superiority strike boeing mcdonnell douglas 1972 twin engine"><header><h3>F-15 Eagle</h3><span>UNITED STATES</span></header><dl><div><dt>ROLE</dt><dd>Air superiority / strike</dd></div><div><dt>FIRST FLIGHT</dt><dd>1972</dd></div></dl><p>A twin-engine fighter family known for high performance and a long service life. Later F-15 variants add advanced radar, digital systems, and substantial air-to-ground capability.</p></article>
+        <article class="jet-fact" data-search="f-16 fighting falcon united states usa multirole general dynamics lockheed martin 1974 lightweight single engine"><header><h3>F-16 Fighting Falcon</h3><span>UNITED STATES</span></header><dl><div><dt>ROLE</dt><dd>Multirole</dd></div><div><dt>FIRST FLIGHT</dt><dd>1974</dd></div></dl><p>A compact, single-engine design that entered service as a lightweight fighter and evolved into a widely used multirole aircraft. Its fly-by-wire controls support agile maneuvering.</p></article>
+        <article class="jet-fact" data-search="eurofighter typhoon united kingdom germany italy spain europe air superiority multirole 1994 european consortium"><header><h3>Eurofighter Typhoon</h3><span>EUROPE</span></header><dl><div><dt>ROLE</dt><dd>Air superiority / multirole</dd></div><div><dt>FIRST FLIGHT</dt><dd>1994</dd></div></dl><p>A European twin-engine fighter developed by a four-nation partnership. Its delta wing and canard layout support high agility, with later upgrades expanding precision strike and sensor capabilities.</p></article>
+        <article class="jet-fact" data-search="rafale dassault france french multirole carrier capable 1986 delta wing twin engine"><header><h3>Rafale</h3><span>FRANCE</span></header><dl><div><dt>ROLE</dt><dd>Multirole</dd></div><div><dt>FIRST FLIGHT</dt><dd>1986</dd></div></dl><p>A French twin-engine aircraft designed for land and carrier operations. Its multirole systems allow air defense, reconnaissance, and strike tasks within one adaptable platform.</p></article>
+        <article class="jet-fact" data-search="mission roles air superiority air defense interception escort strike ground attack reconnaissance multirole"><header><h3>Mission roles</h3><span>FUNDAMENTALS</span></header><dl><div><dt>AIR-TO-AIR</dt><dd>Defend or control airspace</dd></div><div><dt>AIR-TO-SURFACE</dt><dd>Support forces or strike targets</dd></div></dl><p>Some fighters specialize in air-to-air combat; multirole aircraft can also conduct strike, escort, or reconnaissance missions. Actual tasking depends on configuration, training, and mission support.</p></article>
+        <article class="jet-fact" data-search="stealth low observable radar infrared signature shaping materials emissions"><header><h3>Low observability</h3><span>DESIGN</span></header><dl><div><dt>GOAL</dt><dd>Reduce detection range</dd></div><div><dt>METHODS</dt><dd>Shaping, materials, emissions</dd></div></dl><p>Stealth is not invisibility. Aircraft design can reduce radar or other signatures from particular angles and frequencies, while operational choices manage emissions. Weather, sensors, and viewing geometry all matter.</p></article>
+        <article class="jet-fact" data-search="sensors avionics radar infrared electronic warfare data links sensor fusion situational awareness"><header><h3>Sensors & avionics</h3><span>ONBOARD SYSTEMS</span></header><dl><div><dt>SENSORS</dt><dd>Radar, infrared, warning systems</dd></div><div><dt>AVIONICS</dt><dd>Computers and displays</dd></div></dl><p>Modern aircraft combine sensor measurements into a shared tactical picture. Data links can extend that picture with information from other aircraft and platforms, subject to communications and mission conditions.</p></article>
+        <article class="jet-fact" data-search="generations first second third fourth fifth fighter jet history technology classification"><header><h3>Generations</h3><span>HISTORY</span></header><dl><div><dt>COMMON FRAMEWORK</dt><dd>Broad technology eras</dd></div><div><dt>IMPORTANT NOTE</dt><dd>Not a universal standard</dd></div></dl><p>Generation labels are shorthand for broad shifts in propulsion, weapons, avionics, agility, and low observability. Definitions differ among sources, and upgrades can give older airframes newer capabilities.</p></article>
+        <article class="jet-fact" data-search="beyond visual range bvr within visual range wvr dogfight intercept air combat terms"><header><h3>Engagement ranges</h3><span>TERMINOLOGY</span></header><dl><div><dt>BVR</dt><dd>Beyond visual range</dd></div><div><dt>WVR</dt><dd>Within visual range</dd></div></dl><p>These terms describe broad engagement contexts, not guaranteed outcomes. Identification rules, sensors, communications, weapons, and the situation shape how air-to-air missions unfold.</p></article>
+        <p class="library-empty" id="library-empty" hidden>No reference entries match. Try a country, role, or aircraft name.</p>
       </div>
     </section>
 
@@ -698,6 +755,22 @@
     renderWinners();
     updateJetPreview();
 
+    const jetSearch = document.querySelector('#jet-search');
+    const jetFacts = [...document.querySelectorAll('.jet-fact')];
+    const libraryCount = document.querySelector('#library-count');
+    const libraryEmpty = document.querySelector('#library-empty');
+    jetSearch.addEventListener('input', () => {
+      const query = jetSearch.value.trim().toLowerCase();
+      let visibleCount = 0;
+      jetFacts.forEach((fact) => {
+        const matches = fact.dataset.search.includes(query) || fact.textContent.toLowerCase().includes(query);
+        fact.hidden = !matches;
+        if (matches) visibleCount++;
+      });
+      libraryCount.textContent = `${visibleCount} REFERENCE ENTRIES`;
+      libraryEmpty.hidden = visibleCount > 0;
+    });
+
     function updateTelemetry() {
       const setting = Number(throttle.value);
       const speed = Math.round((180 + setting * 5.7) * modeMultipliers[mode]);
@@ -761,7 +834,18 @@
       { name: 'ARCTIC RIDGE', sky: '#a7c3ca', sun: '#f2f0db', far: '#718d9b', near: '#526b76', ground: '#3a515c' },
       { name: 'COASTAL RUN', sky: '#77aeb2', sun: '#f5df9a', far: '#49767a', near: '#315b59', ground: '#234747' }
     ];
-    const aircraft = { x: 0, y: 0, velocityX: 0, velocityY: 0, health: 100, score: 0, elapsed: 0, scroll: 0, obstacles: [], healthHistory: [100], nextHazard: 1.6, lastHit: -2000, gameOver: false };
+    const fallbackTargetSchedule = [
+      { at: 1.8, height: .24, driftY: 13 },
+      { at: 3.7, height: .68, driftY: -10 },
+      { at: 5.6, height: .43, driftY: 17 },
+      { at: 7.5, height: .79, driftY: -14 },
+      { at: 9.4, height: .31, driftY: 11 },
+      { at: 11.3, height: .61, driftY: -16 },
+      { at: 13.2, height: .48, driftY: 14 },
+      { at: 15.1, height: .72, driftY: -12 }
+    ];
+    let nextFallbackTargetIndex = 0;
+    const aircraft = { x: 0, y: 0, velocityX: 0, velocityY: 0, health: 100, score: 0, elapsed: 0, scroll: 0, obstacles: [], shots: [], enemyShots: [], healthHistory: [100], lastHit: -2000, gameOver: false };
     let flightWidth = 0;
     let flightHeight = 0;
     let chartWidth = 0;
@@ -773,6 +857,33 @@
     const requestFrame = window.requestAnimationFrame?.bind(window) || ((callback) => window.setTimeout(() => callback(performance.now()), 16));
     const flightScreen = document.querySelector('.flight-screen');
     const fallbackJet = document.querySelector('.fallback-jet');
+    const aimReticle = document.querySelector('#aim-reticle');
+    const aimPoint = { x: 0, y: 0 };
+
+    function trackAim(event) {
+      const screenBounds = flightScreen.getBoundingClientRect();
+      const canvasBounds = flightCanvas.getBoundingClientRect();
+      aimPoint.x = event.clientX - canvasBounds.left;
+      aimPoint.y = event.clientY - canvasBounds.top;
+      aimReticle.style.left = `${event.clientX - screenBounds.left}px`;
+      aimReticle.style.top = `${event.clientY - screenBounds.top}px`;
+      flightScreen.classList.add('aiming');
+    }
+
+    function fireFallback(event) {
+      if (event.button !== 0 || aircraft.gameOver || flightScreen.classList.contains('webgl-live')) return;
+      event.preventDefault();
+      trackAim(event);
+      const muzzleX = aircraft.x + 34;
+      const directionX = aimPoint.x - muzzleX;
+      const directionY = aimPoint.y - aircraft.y;
+      const distance = Math.hypot(directionX, directionY) || 1;
+      aircraft.shots.push({ x: muzzleX, y: aircraft.y, velocityX: directionX / distance * 760, velocityY: directionY / distance * 760, life: 1.5 });
+    }
+
+    flightCanvas.addEventListener('pointermove', trackAim);
+    flightCanvas.addEventListener('pointerdown', fireFallback);
+    flightScreen.addEventListener('pointerleave', () => flightScreen.classList.remove('aiming'));
 
     function sizeCanvas(canvas, context) {
       const bounds = canvas.getBoundingClientRect();
@@ -809,7 +920,7 @@
       const width = flightWidth;
       const height = flightHeight;
       if (!context || !width || !height) return;
-      const terrain = terrains[Math.floor(aircraft.elapsed / 16) % terrains.length];
+      const terrain = terrains[Math.min(terrains.length - 1, Math.floor(aircraft.elapsed / 16))];
       if (terrainLabel.textContent !== terrain.name) terrainLabel.textContent = terrain.name;
       const sky = context.createLinearGradient(0, 0, 0, height);
       sky.addColorStop(0, terrain.sky);
@@ -830,9 +941,9 @@
       context.fillStyle = terrain.sun;
       context.fill();
 
-      for (let index = 0; index < 5; index++) {
-        const cloudX = ((index * width * .31 - aircraft.scroll * (.035 + index * .003)) % (width + 130) + width + 130) % (width + 130) - 65;
-        const cloudY = height * (.15 + (index % 3) * .11);
+      for (let index = 0; index < 9; index++) {
+        const cloudX = (width * (.12 + (index * .19) % .82) - aircraft.scroll * (.14 + index % 3 * .04) % width + width) % width;
+        const cloudY = height * (.12 + (index % 5) * .105);
         context.fillStyle = 'rgba(242, 242, 221, .17)';
         context.beginPath();
         context.ellipse(cloudX, cloudY, 37, 7, -.04, 0, Math.PI * 2);
@@ -840,13 +951,13 @@
         context.fill();
       }
 
-      drawRidge(context, width, height, height * .72, height * .3, aircraft.scroll * .13, terrain.far);
-      drawRidge(context, width, height, height * .82, height * .22, aircraft.scroll * .34, terrain.near);
-      drawRidge(context, width, height, height * .92, height * .13, aircraft.scroll * .72, terrain.ground);
+      drawRidge(context, width, height, height * .72, height * .3, 0, terrain.far);
+      drawRidge(context, width, height, height * .82, height * .22, 0, terrain.near);
+      drawRidge(context, width, height, height * .92, height * .13, 0, terrain.ground);
       context.strokeStyle = 'rgba(230, 230, 200, .15)';
       context.lineWidth = 1;
       for (let index = 0; index < 12; index++) {
-        const x = ((index * 101 - aircraft.scroll * 1.15) % (width + 101) + width + 101) % (width + 101);
+        const x = index * width / 12;
         const y = height * (.79 + (index % 4) * .052);
         context.beginPath();
         context.moveTo(x, y);
@@ -856,40 +967,74 @@
       return terrain;
     }
 
-    function drawStorm(obstacle, now) {
+    function drawTarget(target) {
       const context = flightContext;
-      const pulse = 1 + Math.sin(now * .006 + obstacle.phase) * .08;
       context.save();
-      context.translate(obstacle.x, obstacle.y);
-      context.strokeStyle = 'rgba(242, 120, 75, .88)';
+      context.translate(target.x, target.y);
+      context.rotate(target.driftY * .0003);
+      context.fillStyle = '#f2784b';
+      context.strokeStyle = 'rgba(16, 21, 19, .85)';
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(-26, 0);
+      context.lineTo(-8, -4);
+      context.lineTo(1, -16);
+      context.lineTo(8, -15);
+      context.lineTo(7, -5);
+      context.lineTo(21, -10);
+      context.lineTo(28, -16);
+      context.lineTo(32, -14);
+      context.lineTo(26, -2);
+      context.lineTo(26, 2);
+      context.lineTo(32, 14);
+      context.lineTo(28, 16);
+      context.lineTo(21, 10);
+      context.lineTo(7, 5);
+      context.lineTo(8, 15);
+      context.lineTo(1, 16);
+      context.lineTo(-8, 4);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.fillStyle = '#27342f';
+      context.fillRect(-12, -3, 15, 6);
+      context.fillRect(-4, -10, 8, 6);
+      context.restore();
+    }
+
+    function drawShots() {
+      const context = flightContext;
+      context.save();
+      context.strokeStyle = '#ffe6a1';
       context.lineWidth = 2;
-      context.setLineDash([5, 4]);
-      context.beginPath();
-      context.ellipse(0, 0, obstacle.radius * pulse, obstacle.radius * .72 * pulse, .2, 0, Math.PI * 2);
-      context.stroke();
-      context.setLineDash([]);
-      context.strokeStyle = 'rgba(244, 208, 155, .55)';
-      context.lineWidth = 1;
-      context.beginPath();
-      context.arc(0, 0, obstacle.radius * .44, now * .001, now * .001 + Math.PI * 1.45);
-      context.stroke();
+      context.shadowColor = '#ffb44f';
+      context.shadowBlur = 7;
+      const drawShot = (shot) => {
+        context.strokeStyle = shot.team === 'enemy' ? '#ff634f' : '#ffe6a1';
+        context.shadowColor = shot.team === 'enemy' ? '#ff634f' : '#ffb44f';
+        context.beginPath();
+        context.moveTo(shot.x - shot.velocityX * .025, shot.y - shot.velocityY * .025);
+        context.lineTo(shot.x, shot.y);
+        context.stroke();
+      };
+      aircraft.shots.forEach(drawShot);
+      aircraft.enemyShots.forEach(drawShot);
       context.restore();
     }
 
     function drawAircraft(now) {
       const context = flightContext;
       const paint = getComputedStyle(document.documentElement).getPropertyValue('--jet-paint').trim() || '#d3f36b';
-      const bob = Math.sin(now * .0024) * 2;
       const tilt = (flightInputs.down ? .1 : 0) - (flightInputs.up ? .1 : 0);
       const flashing = now - aircraft.lastHit < 850 && Math.floor(now / 90) % 2 === 0;
       if (flashing) return;
       context.save();
-      context.translate(aircraft.x, aircraft.y + bob);
+      context.translate(aircraft.x, aircraft.y);
       context.rotate(tilt);
       context.globalAlpha = .45;
       context.fillStyle = '#d8e2cd';
       context.beginPath();
-      context.ellipse(-31, 0, 29 + Math.sin(now * .02) * 4, 2, 0, 0, Math.PI * 2);
+      context.ellipse(-31, 0, 31, 2, 0, 0, Math.PI * 2);
       context.fill();
       context.globalAlpha = 1;
       context.fillStyle = paint;
@@ -918,6 +1063,8 @@
       context.closePath();
       context.fill();
       context.stroke();
+      context.fillStyle = '#27342f';
+      context.fillRect(20, -2, 16, 4);
       context.fillStyle = '#b7e7e5';
       context.beginPath();
       context.ellipse(9, 0, 7, 2.2, 0, 0, Math.PI * 2);
@@ -957,7 +1104,8 @@
 
     function drawFlightScene(now) {
       drawTerrain(now);
-      aircraft.obstacles.forEach((obstacle) => drawStorm(obstacle, now));
+      aircraft.obstacles.forEach(drawTarget);
+      drawShots();
       drawAircraft(now);
       if (aircraft.gameOver) drawGameOver(now);
     }
@@ -1014,8 +1162,10 @@
       aircraft.elapsed = 0;
       aircraft.scroll = 0;
       aircraft.obstacles = [];
+      aircraft.shots = [];
+      aircraft.enemyShots = [];
       aircraft.healthHistory = [100];
-      aircraft.nextHazard = 1.6;
+      nextFallbackTargetIndex = 0;
       aircraft.lastHit = -2000;
       aircraft.gameOver = false;
       flightScreen.classList.remove('destroyed');
@@ -1025,13 +1175,15 @@
       flightClock.textContent = '00:00';
       updateHealthDisplay();
       drawHealthGraph();
+      window.dispatchEvent(new Event('flightreset'));
       flightCanvas.focus({ preventScroll: true });
     }
 
     function updateFlight(delta, now) {
       if (aircraft.gameOver || !flightWidth || !flightHeight) return;
       const speedTuning = Number(document.querySelector('#build-speed').value);
-      const worldSpeed = 155 + speedTuning * 13;
+      const throttleFactor = .75 + Number(throttle.value) / 100 * .5;
+      const worldSpeed = (155 + speedTuning * 13) * throttleFactor * modeMultipliers[mode];
       const motionScale = reducedMotion ? .6 : 1;
       aircraft.elapsed += delta;
       aircraft.scroll += worldSpeed * delta * motionScale;
@@ -1055,25 +1207,78 @@
       fallbackJet.style.setProperty('--plane-tilt', `${vertical * -8}deg`);
 
       if (!flightScreen.classList.contains('webgl-live')) {
-        if (aircraft.elapsed >= aircraft.nextHazard) {
-          aircraft.obstacles.push({ x: flightWidth + 32, y: flightHeight * (.2 + Math.random() * .58), radius: 15 + Math.random() * 10, phase: Math.random() * Math.PI * 2 });
-          aircraft.nextHazard += Math.max(.92, 1.65 - aircraft.elapsed * .009);
+        const nextTarget = fallbackTargetSchedule[nextFallbackTargetIndex];
+        if (nextTarget && aircraft.elapsed >= nextTarget.at) {
+          aircraft.obstacles.push({
+            x: flightWidth + 40,
+            y: flightHeight * nextTarget.height,
+            radius: 18,
+            driftY: nextTarget.driftY,
+            health: 2,
+            shotsRemaining: 3,
+            nextShotAt: aircraft.elapsed + 1.2
+          });
+          nextFallbackTargetIndex++;
         }
 
         aircraft.obstacles = aircraft.obstacles.filter((obstacle) => {
           obstacle.x -= worldSpeed * delta * motionScale;
+          obstacle.y += obstacle.driftY * delta;
+          if (obstacle.shotsRemaining > 0 && aircraft.elapsed >= obstacle.nextShotAt) {
+            const directionX = aircraft.x - obstacle.x;
+            const directionY = aircraft.y - obstacle.y;
+            const distance = Math.hypot(directionX, directionY) || 1;
+            aircraft.enemyShots.push({
+              x: obstacle.x - 12,
+              y: obstacle.y,
+              velocityX: directionX / distance * 390,
+              velocityY: directionY / distance * 390,
+              life: 2,
+              team: 'enemy'
+            });
+            obstacle.shotsRemaining--;
+            obstacle.nextShotAt = aircraft.elapsed + 1.05;
+          }
           if (Math.abs(obstacle.x - aircraft.x) < obstacle.radius + 16 && Math.abs(obstacle.y - aircraft.y) < obstacle.radius * .72 + 14 && now - aircraft.lastHit > 1000) {
             aircraft.health = Math.max(0, aircraft.health - 20);
             aircraft.lastHit = now;
             updateHealthDisplay();
             if (aircraft.health === 0) aircraft.gameOver = true;
           }
-          if (obstacle.x < aircraft.x - 30) {
-            aircraft.score += 100;
+          return obstacle.x >= aircraft.x - 30;
+        });
+
+        aircraft.shots = aircraft.shots.filter((shot) => {
+          shot.x += shot.velocityX * delta;
+          shot.y += shot.velocityY * delta;
+          shot.life -= delta;
+          const hitIndex = aircraft.obstacles.findIndex((target) => Math.hypot(target.x - shot.x, target.y - shot.y) < target.radius + 10);
+          if (hitIndex !== -1) {
+            const target = aircraft.obstacles[hitIndex];
+            target.health--;
+            aircraft.score += 150;
+            if (target.health <= 0) {
+              aircraft.obstacles.splice(hitIndex, 1);
+              aircraft.score += 350;
+            }
             updateHealthDisplay();
             return false;
           }
-          return true;
+          return shot.life > 0 && shot.x < flightWidth + 40 && shot.y > -40 && shot.y < flightHeight + 40;
+        });
+
+        aircraft.enemyShots = aircraft.enemyShots.filter((shot) => {
+          shot.x += shot.velocityX * delta;
+          shot.y += shot.velocityY * delta;
+          shot.life -= delta;
+          if (Math.hypot(shot.x - aircraft.x, shot.y - aircraft.y) < 17 && now - aircraft.lastHit > 700) {
+            aircraft.health = Math.max(0, aircraft.health - 10);
+            aircraft.lastHit = now;
+            updateHealthDisplay();
+            if (aircraft.health === 0) aircraft.gameOver = true;
+            return false;
+          }
+          return shot.life > 0 && shot.x > -40 && shot.x < flightWidth + 40 && shot.y > -40 && shot.y < flightHeight + 40;
         });
       }
 
@@ -1146,6 +1351,6 @@
     };
     requestFrame(flightFrame);
   </script>
-  <script type="module" src="flight-3d.js"></script>
+  <script type="module" src="flight-3d.js?build=expanded-space-1"></script>
 </body>
 </html>
