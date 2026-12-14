@@ -189,6 +189,7 @@
     footer { display: flex; justify-content: space-between; align-items: center; padding: 18px 5.2vw; color: var(--muted); font: 8px var(--mono); letter-spacing: .5px; }
     .footer-mark { color: var(--lime); }
     dialog { width: min(440px, calc(100vw - 32px)); padding: 0; color: var(--paper); background: var(--panel); border: 1px solid var(--line); }
+    #loadout-dialog { width: min(620px, calc(100vw - 32px)); }
     dialog::backdrop { background: rgba(5, 8, 7, .78); backdrop-filter: blur(5px); }
     .dialog-inner { padding: 24px; }
     .dialog-top { display: flex; justify-content: space-between; align-items: center; }
@@ -198,6 +199,17 @@
     .detail { padding: 14px; background: var(--panel); }
     .detail span { display: block; color: var(--muted); font: 8px var(--mono); }
     .detail strong { display: block; margin-top: 8px; font: 19px var(--display); }
+    .loadout-copy { margin: 18px 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .loadout-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 18px; padding: 0; border: 0; }
+    .loadout-option { min-width: 0; cursor: pointer; }
+    .loadout-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .loadout-card { display: grid; min-height: 126px; align-content: space-between; gap: 12px; padding: 13px; border: 1px solid var(--line); background: rgba(255,255,255,.025); }
+    .loadout-card strong { color: var(--paper); font: 600 14px var(--display); }
+    .loadout-card small { color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .loadout-card em { color: var(--lime); font: normal 8px var(--mono); }
+    .loadout-option input:checked + .loadout-card { border-color: var(--lime); background: rgba(211,243,107,.08); }
+    .loadout-option input:focus-visible + .loadout-card { outline: 2px solid var(--paper); outline-offset: 2px; }
+    .loadout-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .hangar, .race-section { padding: 66px 9.5vw 72px; }
     .hangar { background: #141a17; }
     .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 30px; }
@@ -398,6 +410,8 @@
       .flight-game .section-heading h2 { font-size: 32px; }
       #flight-canvas { aspect-ratio: 1.3; min-height: 270px; }
       .screen-hud { inset: 11px 10px auto; font-size: 7px; }
+      .loadout-options { grid-template-columns: 1fr; }
+      .loadout-card { min-height: 0; }
       .game-sidebar { grid-template-columns: 1fr; }
       .game-instructions { grid-column: auto; }
       .dpad { grid-column: auto; grid-row: auto; }
@@ -462,11 +476,14 @@
             <div class="graph-wrap"><svg id="health-chart-fallback" viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5H100M0 16H100M0 32H100M0 47H100" stroke="rgba(239,241,232,.12)" stroke-width=".7"/><polyline points="0,7 25,7 45,8 70,7 100,7" fill="none" stroke="#d3f36b" stroke-width="1.5"/></svg><canvas id="health-chart" aria-label="Graph of aircraft health over time, beginning at 100 percent"></canvas></div>
             <div class="health-axis"><span id="health-history-start">START</span><span>NOW</span></div>
             <div class="game-score"><span class="game-panel-label">FLIGHT SCORE</span><strong id="flight-score">0000</strong></div>
+            <div class="game-score"><span class="game-panel-label">TARGETS DEPLOYED</span><strong id="target-progress">000 / 100</strong></div>
+            <div class="game-score"><span class="game-panel-label">PRIMARY WEAPON</span><strong id="weapon-readout">M61 VULCAN</strong></div>
           </div>
           <div class="game-panel">
             <div class="game-panel-label">FLIGHT CONTROLS</div>
             <p class="game-instructions" id="flight-instructions">Use the arrow keys anywhere on the page to steer. Aim with the mouse and click to fire at flying targets. On touch screens, use the controls below.</p>
             <div class="dpad" aria-label="Touch flight controls"><button type="button" data-direction="up" aria-label="Steer up">↑</button><button type="button" data-direction="left" aria-label="Steer left">←</button><button type="button" data-direction="down" aria-label="Steer down">↓</button><button type="button" data-direction="right" aria-label="Steer right">→</button></div>
+            <button type="button" class="quiet-btn" id="open-loadout">WEAPON LOADOUT</button>
             <button type="button" class="quiet-btn" id="reset-flight">RELAUNCH&nbsp; ↻</button>
           </div>
         </aside>
@@ -581,6 +598,19 @@
         <div class="detail"><span>MAX SPEED</span><strong>MACH 2.25+</strong></div><div class="detail"><span>CEILING</span><strong>65,000 FT</strong></div>
       </div>
     </div>
+  </dialog>
+
+  <dialog id="loadout-dialog" aria-labelledby="loadout-title">
+    <form class="dialog-inner" id="loadout-form">
+      <div class="dialog-top"><div><div class="section-kicker">PREFLIGHT / WEAPONS</div><div class="dialog-title" id="loadout-title">Choose your loadout</div></div><button class="dialog-close" id="close-loadout" type="button" aria-label="Close loadout">×</button></div>
+      <p class="loadout-copy">Select a primary weapon for the 100-target sortie. Each package trades firing speed for impact.</p>
+      <fieldset class="loadout-options" aria-label="Primary weapon selection">
+        <label class="loadout-option"><input type="radio" name="weapon" value="vulcan" checked><span class="loadout-card"><strong>M61 VULCAN</strong><small>Balanced fire rate. Two hits to down a target.</small><em>145 MS / 1 DAMAGE</em></span></label>
+        <label class="loadout-option"><input type="radio" name="weapon" value="rapid"><span class="loadout-card"><strong>TWIN CANNON</strong><small>Fast follow-up shots. Two hits to down a target.</small><em>82 MS / 1 DAMAGE</em></span></label>
+        <label class="loadout-option"><input type="radio" name="weapon" value="heavy"><span class="loadout-card"><strong>PRECISION CANNON</strong><small>Slower fire with enough impact to down a target in one hit.</small><em>330 MS / 2 DAMAGE</em></span></label>
+      </fieldset>
+      <div class="loadout-actions"><button class="primary-btn" type="submit">APPLY &amp; RELAUNCH</button></div>
+    </form>
   </dialog>
 
   <script>
@@ -828,24 +858,27 @@
     const healthCanvas = document.querySelector('#health-chart');
     const healthContext = healthCanvas.getContext('2d');
     const flightInputs = { up: false, down: false, left: false, right: false };
+    const targetCount = 100;
+    const sortieWeapons = {
+      vulcan: { label: 'M61 VULCAN', cooldown: 145, damage: 1, speed: 155 },
+      rapid: { label: 'TWIN CANNON', cooldown: 82, damage: 1, speed: 142 },
+      heavy: { label: 'PRECISION CANNON', cooldown: 330, damage: 2, speed: 190 }
+    };
+    const sortieLoadout = { weapon: 'vulcan' };
     const terrains = [
       { name: 'ALPINE PASS', sky: '#8faeae', sun: '#f5dc9b', far: '#536d72', near: '#34494d', ground: '#273c3c' },
       { name: 'RED CANYON', sky: '#d8946f', sun: '#ffd294', far: '#a65e49', near: '#78463e', ground: '#563a37' },
       { name: 'ARCTIC RIDGE', sky: '#a7c3ca', sun: '#f2f0db', far: '#718d9b', near: '#526b76', ground: '#3a515c' },
       { name: 'COASTAL RUN', sky: '#77aeb2', sun: '#f5df9a', far: '#49767a', near: '#315b59', ground: '#234747' }
     ];
-    const fallbackTargetSchedule = [
-      { at: 1.8, height: .24, driftY: 13 },
-      { at: 3.7, height: .68, driftY: -10 },
-      { at: 5.6, height: .43, driftY: 17 },
-      { at: 7.5, height: .79, driftY: -14 },
-      { at: 9.4, height: .31, driftY: 11 },
-      { at: 11.3, height: .61, driftY: -16 },
-      { at: 13.2, height: .48, driftY: 14 },
-      { at: 15.1, height: .72, driftY: -12 }
-    ];
+    const fallbackTargetSchedule = Array.from({ length: targetCount }, (_, index) => ({
+      at: 1.8 + index * 1.2,
+      height: .18 + (index * 37 % 65) / 100,
+      driftY: Math.sin(index * .91) * 18
+    }));
     let nextFallbackTargetIndex = 0;
-    const aircraft = { x: 0, y: 0, velocityX: 0, velocityY: 0, health: 100, score: 0, elapsed: 0, scroll: 0, obstacles: [], shots: [], enemyShots: [], healthHistory: [100], lastHit: -2000, gameOver: false };
+    let nextFallbackShotAt = 0;
+    const aircraft = { x: 0, y: 0, velocityX: 0, velocityY: 0, health: 100, score: 0, elapsed: 0, scroll: 0, targetsSpawned: 0, fireRequested: false, obstacles: [], shots: [], enemyShots: [], healthHistory: [100], lastHit: -2000, gameOver: false };
     let flightWidth = 0;
     let flightHeight = 0;
     let chartWidth = 0;
@@ -858,6 +891,8 @@
     const flightScreen = document.querySelector('.flight-screen');
     const fallbackJet = document.querySelector('.fallback-jet');
     const aimReticle = document.querySelector('#aim-reticle');
+    const loadoutDialog = document.querySelector('#loadout-dialog');
+    const weaponReadout = document.querySelector('#weapon-readout');
     const aimPoint = { x: 0, y: 0 };
 
     function trackAim(event) {
@@ -874,11 +909,7 @@
       if (event.button !== 0 || aircraft.gameOver || flightScreen.classList.contains('webgl-live')) return;
       event.preventDefault();
       trackAim(event);
-      const muzzleX = aircraft.x + 34;
-      const directionX = aimPoint.x - muzzleX;
-      const directionY = aimPoint.y - aircraft.y;
-      const distance = Math.hypot(directionX, directionY) || 1;
-      aircraft.shots.push({ x: muzzleX, y: aircraft.y, velocityX: directionX / distance * 760, velocityY: directionY / distance * 760, life: 1.5 });
+      aircraft.fireRequested = true;
     }
 
     flightCanvas.addEventListener('pointermove', trackAim);
@@ -920,7 +951,7 @@
       const width = flightWidth;
       const height = flightHeight;
       if (!context || !width || !height) return;
-      const terrain = terrains[Math.min(terrains.length - 1, Math.floor(aircraft.elapsed / 16))];
+      const terrain = terrains[Math.min(terrains.length - 1, Math.floor(aircraft.elapsed / 32))];
       if (terrainLabel.textContent !== terrain.name) terrainLabel.textContent = terrain.name;
       const sky = context.createLinearGradient(0, 0, 0, height);
       sky.addColorStop(0, terrain.sky);
@@ -1150,6 +1181,7 @@
       document.querySelector('#health-track').classList.toggle('damaged', health < 45);
       document.querySelector('#health-state').textContent = health > 70 ? 'NOMINAL' : health > 30 ? 'DAMAGED' : 'CRITICAL';
       document.querySelector('#flight-score').textContent = String(aircraft.score).padStart(4, '0');
+      document.querySelector('#target-progress').textContent = `${String(aircraft.targetsSpawned).padStart(3, '0')} / ${targetCount}`;
       document.querySelector('#health-chart').setAttribute('aria-label', `Aircraft health history. Current health ${health} percent.`);
       document.querySelector('#health-history-start').textContent = aircraft.elapsed > 60 ? '60 SEC AGO' : 'START';
     }
@@ -1161,11 +1193,14 @@
       aircraft.velocityY = 0;
       aircraft.elapsed = 0;
       aircraft.scroll = 0;
+      aircraft.targetsSpawned = 0;
+      aircraft.fireRequested = false;
       aircraft.obstacles = [];
       aircraft.shots = [];
       aircraft.enemyShots = [];
       aircraft.healthHistory = [100];
       nextFallbackTargetIndex = 0;
+      nextFallbackShotAt = 0;
       aircraft.lastHit = -2000;
       aircraft.gameOver = false;
       flightScreen.classList.remove('destroyed');
@@ -1207,6 +1242,16 @@
       fallbackJet.style.setProperty('--plane-tilt', `${vertical * -8}deg`);
 
       if (!flightScreen.classList.contains('webgl-live')) {
+        const weapon = sortieWeapons[sortieLoadout.weapon];
+        if (aircraft.fireRequested && aircraft.elapsed * 1000 >= nextFallbackShotAt) {
+          const muzzleX = aircraft.x + 34;
+          const directionX = aimPoint.x - muzzleX;
+          const directionY = aimPoint.y - aircraft.y;
+          const distance = Math.hypot(directionX, directionY) || 1;
+          aircraft.shots.push({ x: muzzleX, y: aircraft.y, velocityX: directionX / distance * weapon.speed * 4.9, velocityY: directionY / distance * weapon.speed * 4.9, damage: weapon.damage, life: 1.5 });
+          nextFallbackShotAt = aircraft.elapsed * 1000 + weapon.cooldown;
+          aircraft.fireRequested = false;
+        }
         const nextTarget = fallbackTargetSchedule[nextFallbackTargetIndex];
         if (nextTarget && aircraft.elapsed >= nextTarget.at) {
           aircraft.obstacles.push({
@@ -1218,7 +1263,9 @@
             shotsRemaining: 3,
             nextShotAt: aircraft.elapsed + 1.2
           });
+          aircraft.targetsSpawned++;
           nextFallbackTargetIndex++;
+          updateHealthDisplay();
         }
 
         aircraft.obstacles = aircraft.obstacles.filter((obstacle) => {
@@ -1255,7 +1302,7 @@
           const hitIndex = aircraft.obstacles.findIndex((target) => Math.hypot(target.x - shot.x, target.y - shot.y) < target.radius + 10);
           if (hitIndex !== -1) {
             const target = aircraft.obstacles[hitIndex];
-            target.health--;
+            target.health -= shot.damage;
             aircraft.score += 150;
             if (target.health <= 0) {
               aircraft.obstacles.splice(hitIndex, 1);
@@ -1338,12 +1385,25 @@
     });
     flightCanvas.addEventListener('click', () => flightCanvas.focus({ preventScroll: true }));
     document.querySelector('#reset-flight').addEventListener('click', resetFlight);
+    document.querySelector('#open-loadout').addEventListener('click', () => loadoutDialog.showModal());
+    document.querySelector('#close-loadout').addEventListener('click', () => loadoutDialog.close());
+    loadoutDialog.addEventListener('click', (event) => { if (event.target === loadoutDialog) loadoutDialog.close(); });
+    document.querySelector('#loadout-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      sortieLoadout.weapon = new FormData(event.currentTarget).get('weapon');
+      weaponReadout.textContent = sortieWeapons[sortieLoadout.weapon].label;
+      loadoutDialog.close();
+      resetFlight();
+    });
     window.addEventListener('resize', resizeFlight);
     resizeFlight();
     updateHealthDisplay();
     drawHealthGraph();
     window.flightGameState = {
       aircraft,
+      loadout: sortieLoadout,
+      weapons: sortieWeapons,
+      targetCount,
       inputs: flightInputs,
       get width() { return flightWidth; },
       get height() { return flightHeight; },
@@ -1351,6 +1411,6 @@
     };
     requestFrame(flightFrame);
   </script>
-  <script type="module" src="flight-3d.js?build=expanded-space-1"></script>
+  <script type="module" src="flight-3d.js?build=100-target-loadout-1"></script>
 </body>
 </html>

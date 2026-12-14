@@ -22,16 +22,13 @@ async function initializeFlight3D() {
       { name: 'ARCTIC RIDGE', sky: '#a7c3ca', low: '#465c68', high: '#d3ddd8', peak: 13 },
       { name: 'COASTAL RUN', sky: '#77aeb2', low: '#286064', high: '#81a18e', peak: 5 }
     ];
-    const targetSchedule = [
-      { at: 1.8, x: -5.2, y: 1.7, velocityX: 1.05, velocityY: -.12 },
-      { at: 3.7, x: 5.1, y: -1.6, velocityX: -.9, velocityY: .16 },
-      { at: 5.6, x: -2.7, y: -2.1, velocityX: .72, velocityY: .22 },
-      { at: 7.5, x: 3.8, y: 2.1, velocityX: -1.12, velocityY: -.18 },
-      { at: 9.4, x: -7.1, y: .2, velocityX: 1.2, velocityY: -.08 },
-      { at: 11.3, x: 6.4, y: -2.7, velocityX: -.78, velocityY: .18 },
-      { at: 13.2, x: -.8, y: 2.8, velocityX: .58, velocityY: -.24 },
-      { at: 15.1, x: 7.8, y: 1.1, velocityX: -1.32, velocityY: -.12 }
-    ];
+    const targetSchedule = Array.from({ length: flight.targetCount }, (_, index) => ({
+      at: 1.8 + index * 1.2,
+      x: Math.sin(index * 1.71) * 7.4,
+      y: Math.cos(index * 1.27) * 2.65,
+      velocityX: Math.sin(index * .73) * 1.25,
+      velocityY: Math.cos(index * .59) * .24
+    }));
     let nextTargetIndex = 0;
     let activeTerrain = -1;
 
@@ -259,11 +256,13 @@ async function initializeFlight3D() {
 
     function createProjectile(origin, direction, team) {
       const material = team === 'player' ? playerProjectileMaterial : enemyProjectileMaterial;
+      const weaponProfile = team === 'player' ? flight.weapons[flight.loadout.weapon] : null;
       const projectile = new THREE.Mesh(projectileGeometry, material);
       projectile.position.copy(origin);
       projectile.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
-      projectile.userData.velocity = direction.clone().multiplyScalar(team === 'player' ? 155 : 74);
+      projectile.userData.velocity = direction.clone().multiplyScalar(weaponProfile ? weaponProfile.speed : 74);
       projectile.userData.team = team;
+      projectile.userData.damage = weaponProfile ? weaponProfile.damage : 1;
       projectile.userData.life = team === 'player' ? 2.2 : 4;
       scene.add(projectile);
       projectiles.push(projectile);
@@ -300,7 +299,7 @@ async function initializeFlight3D() {
       createProjectile(muzzle, aimWorldPoint.clone().sub(muzzle).normalize(), 'player');
       muzzleFlash.visible = true;
       muzzleFlash.userData.hideAt = now + 65;
-      nextPlayerShotAt = now + 145;
+      nextPlayerShotAt = now + flight.weapons[flight.loadout.weapon].cooldown;
     }
 
     function dampAngle(current, target, smoothing, delta) {
@@ -487,7 +486,7 @@ async function initializeFlight3D() {
       const state = flight.aircraft;
       if (!state.gameOver) settings.elapsed += delta;
       if (state.gameOver && !explosionPlayed) triggerExplosion();
-      const terrainIndex = Math.min(terrainStyles.length - 1, Math.floor(settings.elapsed / 16));
+      const terrainIndex = Math.min(terrainStyles.length - 1, Math.floor(settings.elapsed / 32));
       setTerrain(terrainIndex);
 
       const speedTuning = Number(document.querySelector('#build-speed').value);
@@ -527,7 +526,9 @@ async function initializeFlight3D() {
 
       if (!state.gameOver && nextTargetIndex < targetSchedule.length && settings.elapsed >= targetSchedule[nextTargetIndex].at) {
         spawnTarget(targetSchedule[nextTargetIndex]);
+        state.targetsSpawned++;
         nextTargetIndex++;
+        flight.refreshHealth();
       }
       for (let index = targets.length - 1; index >= 0; index--) {
         if (state.gameOver) break;
@@ -574,7 +575,7 @@ async function initializeFlight3D() {
           const hitIndex = targets.findIndex((target) => segmentDistanceSquared(previousPosition, projectile.position, target.position) < 1.8 * 1.8);
           if (hitIndex !== -1) {
             const target = targets[hitIndex];
-            target.userData.health--;
+            target.userData.health -= projectile.userData.damage;
             target.userData.paint.emissive.set(target.userData.health > 0 ? '#e5b34e' : '#f2784b');
             target.userData.paint.emissiveIntensity = .9;
             state.score += 150;
