@@ -232,10 +232,19 @@
     .swatches { display: flex; gap: 9px; }
     .swatch { width: 24px; height: 24px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; background: var(--swatch); }
     .swatch[aria-pressed="true"] { border-color: var(--paper); box-shadow: 0 0 0 2px var(--panel); }
-    .build-stat { display: grid; grid-template-columns: 1fr 34px; align-items: center; gap: 4px 10px; }
+    .hangar-wallet { display: flex; justify-content: space-between; align-items: center; margin: -10px 0 22px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .hangar-wallet span { display: flex; align-items: center; gap: 9px; color: var(--muted); font: 9px var(--mono); letter-spacing: .8px; }
+    .coin-mark { display: grid; width: 22px; aspect-ratio: 1; place-items: center; border: 1px solid var(--lime); border-radius: 50%; color: var(--lime); font: 10px var(--mono); }
+    .hangar-wallet strong { color: var(--lime); font: 600 20px var(--display); }
+    .build-stat { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); }
     .build-stat label { color: var(--muted); font: 9px var(--mono); }
     .build-stat output { color: var(--jet-paint, var(--lime)); text-align: right; font: 10px var(--mono); }
-    .build-stat input { grid-column: 1 / -1; }
+    .build-stat input { display: none; }
+    .upgrade-buy { grid-column: 1 / -1; display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: 1px solid rgba(211,243,107,.35); color: var(--paper); background: rgba(211,243,107,.06); cursor: pointer; font: 8px var(--mono); }
+    .upgrade-buy strong { color: var(--lime); font-weight: 500; }
+    .upgrade-buy:hover:not(:disabled) { background: rgba(211,243,107,.14); }
+    .upgrade-buy:disabled { opacity: .42; cursor: not-allowed; }
+    .game-score .coin-value { color: var(--lime); }
     .race-section { background: #e9ebe1; color: var(--ink); }
     .race-section .section-kicker { color: #5b7330; }
     .race-section .section-heading p { color: #555d53; }
@@ -311,6 +320,8 @@
     .aim-reticle::before { width: 42px; height: 1px; left: -8px; top: 13px; }
     .aim-reticle::after { width: 1px; height: 42px; left: 13px; top: -8px; }
     .flight-screen.aiming .aim-reticle { display: block; }
+    .flight-screen.target-locked .aim-reticle { border-color: #ff9a65; box-shadow: 0 0 11px rgba(242,120,75,.8); }
+    .flight-screen.target-locked .aim-reticle::before, .flight-screen.target-locked .aim-reticle::after { background: #ff9a65; }
     .flight-screen.aiming { cursor: none; }
     .flight-screen.aiming #flight-canvas { cursor: none; }
     .destroyed-overlay { position: absolute; z-index: 4; inset: 0; display: none; place-content: center; gap: 8px; padding: 20px; text-align: center; color: var(--paper); background: rgba(12, 16, 15, .55); pointer-events: none; }
@@ -461,7 +472,7 @@
       <div class="game-layout">
         <div class="flight-screen">
           <div class="flight-fallback" aria-hidden="true"><svg class="fallback-jet" viewBox="0 0 130 90"><path d="M124 45 83 37 66 5 54 9 60 39 24 31 10 17 4 22 17 43 9 46 17 51 4 68 10 73 24 59 60 53 54 81 66 85 83 53Z"/></svg></div>
-          <canvas id="flight-canvas" tabindex="0" aria-label="Live flight game. Use the arrow keys to steer, aim with the mouse, and click to fire at flying targets." aria-describedby="flight-instructions"></canvas>
+          <canvas id="flight-canvas" tabindex="0" aria-label="Live flight game. Use arrows to steer, W and S for speed, A and D to bank, Space for boost, and the mouse to aim and fire." aria-describedby="flight-instructions"></canvas>
           <div class="three-flight" id="three-flight" aria-hidden="true"></div>
           <div class="aim-reticle" id="aim-reticle" aria-hidden="true"></div>
           <div class="screen-hud"><span><strong id="jet-callout">NIGHTHAWK</strong> / F-22A</span><span class="screen-location"><strong id="terrain-name">ALPINE PASS</strong><br><span id="flight-clock">00:00</span></span></div>
@@ -478,10 +489,13 @@
             <div class="game-score"><span class="game-panel-label">FLIGHT SCORE</span><strong id="flight-score">0000</strong></div>
             <div class="game-score"><span class="game-panel-label">TARGETS DEPLOYED</span><strong id="target-progress">000 / 100</strong></div>
             <div class="game-score"><span class="game-panel-label">PRIMARY WEAPON</span><strong id="weapon-readout">M61 VULCAN</strong></div>
+            <div class="game-score"><span class="game-panel-label">COINS</span><strong class="coin-value" id="flight-coins">150</strong></div>
+            <div class="game-score"><span class="game-panel-label">FORWARD SPEED</span><strong id="forward-speed">100%</strong></div>
+            <div class="game-score"><span class="game-panel-label">AFTERBURNER</span><strong id="boost-status">READY</strong></div>
           </div>
           <div class="game-panel">
             <div class="game-panel-label">FLIGHT CONTROLS</div>
-            <p class="game-instructions" id="flight-instructions">Use the arrow keys anywhere on the page to steer. Aim with the mouse and click to fire at flying targets. On touch screens, use the controls below.</p>
+            <p class="game-instructions" id="flight-instructions">Arrow keys steer and climb. W/S adjust speed, A/D bank, and Space triggers a short boost. Aim with the mouse and click to fire. On touch screens, use the controls below.</p>
             <div class="dpad" aria-label="Touch flight controls"><button type="button" data-direction="up" aria-label="Steer up">↑</button><button type="button" data-direction="left" aria-label="Steer left">←</button><button type="button" data-direction="down" aria-label="Steer down">↓</button><button type="button" data-direction="right" aria-label="Steer right">→</button></div>
             <button type="button" class="quiet-btn" id="open-loadout">WEAPON LOADOUT</button>
             <button type="button" class="quiet-btn" id="reset-flight">RELAUNCH&nbsp; ↻</button>
@@ -513,8 +527,9 @@
     <section class="hangar" id="hangar" aria-labelledby="hangar-title">
       <div class="section-heading">
         <div><div class="section-kicker">02 / YOUR HANGAR</div><h2 id="hangar-title">Build your jet.</h2></div>
-        <p>Set your callsign, choose a paint scheme, and tune your aircraft before lining up on the runway.</p>
+        <p>Set your callsign, choose a paint scheme, and spend sortie earnings to upgrade your aircraft.</p>
       </div>
+      <div class="hangar-wallet" aria-live="polite"><span><i class="coin-mark" aria-hidden="true">C</i> AVAILABLE COINS</span><strong id="coin-balance">150</strong></div>
       <div class="hangar-grid">
         <div class="jet-preview" aria-label="Custom jet preview">
           <img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/F-22_Raptor_flying_at_twilight_190728-F-VA182-1014.jpg" alt="Preview of a customized F-22 Raptor">
@@ -525,9 +540,9 @@
           <div class="field"><label for="pilot-name">PILOT CALLSIGN</label><input id="pilot-name" type="text" maxlength="18" value="ACE" autocomplete="nickname"></div>
           <div class="field"><label for="jet-name">JET NAME</label><input id="jet-name" type="text" maxlength="18" value="Nighthawk"></div>
           <div class="field paint-field"><span class="build-label">PAINT SCHEME</span><div class="swatches" role="group" aria-label="Choose jet paint"><button class="swatch" type="button" style="--swatch:#d3f36b" data-paint="#d3f36b" aria-label="Lime paint" aria-pressed="true"></button><button class="swatch" type="button" style="--swatch:#f2784b" data-paint="#f2784b" aria-label="Orange paint" aria-pressed="false"></button><button class="swatch" type="button" style="--swatch:#65c8d0" data-paint="#65c8d0" aria-label="Cyan paint" aria-pressed="false"></button><button class="swatch" type="button" style="--swatch:#f0f1e8" data-paint="#f0f1e8" aria-label="White paint" aria-pressed="false"></button><button class="swatch" type="button" style="--swatch:#f2678c" data-paint="#f2678c" aria-label="Pink paint" aria-pressed="false"></button></div></div>
-          <div class="build-stat"><label for="build-speed">TOP SPEED</label><output id="build-speed-value">6</output><input id="build-speed" type="range" min="1" max="10" value="6" aria-label="Top speed tuning"></div>
-          <div class="build-stat"><label for="build-handling">HANDLING</label><output id="build-handling-value">5</output><input id="build-handling" type="range" min="1" max="10" value="5" aria-label="Handling tuning"></div>
-          <div class="build-stat"><label for="build-boost">BOOST</label><output id="build-boost-value">5</output><input id="build-boost" type="range" min="1" max="10" value="5" aria-label="Boost tuning"></div>
+          <div class="build-stat"><label for="build-speed">TOP SPEED</label><output id="build-speed-value">6</output><input id="build-speed" type="hidden" value="6"><button class="upgrade-buy" type="button" data-buy-upgrade="speed" aria-label="Upgrade top speed"><span>INSTALL UPGRADE</span><strong id="speed-cost">140 COINS</strong></button></div>
+          <div class="build-stat"><label for="build-handling">HANDLING</label><output id="build-handling-value">5</output><input id="build-handling" type="hidden" value="5"><button class="upgrade-buy" type="button" data-buy-upgrade="handling" aria-label="Upgrade handling"><span>INSTALL UPGRADE</span><strong id="handling-cost">120 COINS</strong></button></div>
+          <div class="build-stat"><label for="build-boost">BOOST</label><output id="build-boost-value">5</output><input id="build-boost" type="hidden" value="5"><button class="upgrade-buy" type="button" data-buy-upgrade="boost" aria-label="Upgrade boost"><span>INSTALL UPGRADE</span><strong id="boost-cost">120 COINS</strong></button></div>
         </div>
       </div>
     </section>
@@ -631,6 +646,13 @@
     const startButton = document.querySelector('#start-race');
     const raceResult = document.querySelector('#race-result');
     const winnerStorageKey = 'raptor-race-winners';
+    const economyStorageKey = 'raptor-jet-economy';
+    const upgradeInputs = {
+      speed: document.querySelector('#build-speed'),
+      handling: document.querySelector('#build-handling'),
+      boost: document.querySelector('#build-boost')
+    };
+    let coins = 150;
     let winners = [];
     let racers = [];
     let raceTimer = null;
@@ -640,6 +662,15 @@
     let boostAvailableAt = 0;
 
     try {
+      const savedEconomy = JSON.parse(localStorage.getItem(economyStorageKey) || 'null');
+      if (Number.isFinite(savedEconomy?.coins)) coins = Math.max(0, Math.floor(savedEconomy.coins));
+      for (const [upgrade, input] of Object.entries(upgradeInputs)) {
+        const level = Number(savedEconomy?.levels?.[upgrade]);
+        if (Number.isFinite(level)) input.value = String(Math.max(1, Math.min(10, Math.floor(level))));
+      }
+    } catch {}
+
+    try {
       const savedWinners = JSON.parse(localStorage.getItem(winnerStorageKey) || '[]');
       if (Array.isArray(savedWinners)) winners = savedWinners;
     } catch { winners = []; }
@@ -647,11 +678,50 @@
     function updateJetPreview() {
       document.querySelector('#preview-jet').textContent = jetName.value.trim() || 'YOUR JET';
       document.querySelector('#jet-callout').textContent = jetName.value.trim() || 'YOUR JET';
-      document.querySelectorAll('.build-stat input').forEach((input) => {
+      for (const input of Object.values(upgradeInputs)) {
         document.querySelector(`#${input.id}-value`).textContent = input.value;
-        const range = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100;
-        input.style.setProperty('--range', `${range}%`);
-      });
+      }
+    }
+
+    function saveEconomy() {
+      try {
+        localStorage.setItem(economyStorageKey, JSON.stringify({
+          coins,
+          levels: Object.fromEntries(Object.entries(upgradeInputs).map(([upgrade, input]) => [upgrade, Number(input.value)]))
+        }));
+      } catch {}
+    }
+
+    function renderUpgradeShop() {
+      document.querySelector('#coin-balance').textContent = String(coins);
+      document.querySelector('#flight-coins').textContent = String(coins);
+      for (const [upgrade, input] of Object.entries(upgradeInputs)) {
+        const level = Number(input.value);
+        const cost = (level + 1) * 20;
+        const button = document.querySelector(`[data-buy-upgrade="${upgrade}"]`);
+        button.disabled = level >= 10 || coins < cost || Boolean(raceTimer);
+        button.querySelector('span').textContent = level >= 10 ? 'MAX LEVEL' : 'INSTALL UPGRADE';
+        document.querySelector(`#${upgrade}-cost`).textContent = level >= 10 ? 'MAX LEVEL' : `${cost} COINS`;
+      }
+    }
+
+    function earnCoins(amount) {
+      coins += Math.max(0, Math.floor(amount));
+      saveEconomy();
+      renderUpgradeShop();
+    }
+
+    function buyUpgrade(upgrade) {
+      const input = upgradeInputs[upgrade];
+      if (!input || raceTimer) return;
+      const level = Number(input.value);
+      const cost = (level + 1) * 20;
+      if (level >= 10 || coins < cost) return;
+      coins -= cost;
+      input.value = String(level + 1);
+      saveEconomy();
+      updateJetPreview();
+      renderUpgradeShop();
     }
 
     function renderRaceLanes() {
@@ -704,6 +774,7 @@
 
     function setBuilderDisabled(disabled) {
       builder.querySelectorAll('input, button').forEach((control) => { control.disabled = disabled; });
+      if (!disabled) renderUpgradeShop();
     }
 
     function finishRace(winner, elapsed) {
@@ -715,7 +786,8 @@
       raceStatus.textContent = `RACE COMPLETE / ${winner.name.toUpperCase()} TAKES FIRST`;
       const isPlayer = winner.isPlayer;
       document.querySelector('#result-title').textContent = `Congratulations, ${winner.name}!`;
-      document.querySelector('#result-copy').textContent = `${isPlayer ? 'First place is yours' : `${winner.jet} takes first place`} in ${elapsed.toFixed(2)} seconds.`;
+      document.querySelector('#result-copy').textContent = `${isPlayer ? 'First place is yours. +50 coins' : `${winner.jet} takes first place`} in ${elapsed.toFixed(2)} seconds.`;
+      if (isPlayer) earnCoins(50);
       raceResult.hidden = false;
       winners.unshift({ pilot: winner.name, jet: winner.jet, time: elapsed, date: Date.now() });
       winners = winners.slice(0, 20);
@@ -766,7 +838,7 @@
       raceTimer = setInterval(tickRace, 50);
     }
 
-    document.querySelectorAll('.build-stat input').forEach((input) => input.addEventListener('input', updateJetPreview));
+    document.querySelectorAll('[data-buy-upgrade]').forEach((button) => button.addEventListener('click', () => buyUpgrade(button.dataset.buyUpgrade)));
     [pilotName, jetName].forEach((input) => input.addEventListener('input', updateJetPreview));
     document.querySelectorAll('[data-paint]').forEach((button) => button.addEventListener('click', () => {
       document.documentElement.style.setProperty('--jet-paint', button.dataset.paint);
@@ -784,6 +856,7 @@
     renderRaceLanes();
     renderWinners();
     updateJetPreview();
+    renderUpgradeShop();
 
     const jetSearch = document.querySelector('#jet-search');
     const jetFacts = [...document.querySelectorAll('.jet-fact')];
@@ -855,9 +928,11 @@
     const flightContext = flightCanvas.getContext('2d');
     const terrainLabel = document.querySelector('#terrain-name');
     const flightClock = document.querySelector('#flight-clock');
+    const forwardSpeedReadout = document.querySelector('#forward-speed');
+    const boostStatusReadout = document.querySelector('#boost-status');
     const healthCanvas = document.querySelector('#health-chart');
     const healthContext = healthCanvas.getContext('2d');
-    const flightInputs = { up: false, down: false, left: false, right: false };
+    const flightInputs = { up: false, down: false, left: false, right: false, accelerate: false, decelerate: false, bankLeft: false, bankRight: false };
     const targetCount = 100;
     const sortieWeapons = {
       vulcan: { label: 'M61 VULCAN', cooldown: 145, damage: 1, speed: 155 },
@@ -878,7 +953,7 @@
     }));
     let nextFallbackTargetIndex = 0;
     let nextFallbackShotAt = 0;
-    const aircraft = { x: 0, y: 0, velocityX: 0, velocityY: 0, health: 100, score: 0, elapsed: 0, scroll: 0, targetsSpawned: 0, fireRequested: false, obstacles: [], shots: [], enemyShots: [], healthHistory: [100], lastHit: -2000, gameOver: false };
+    const aircraft = { x: 0, y: 0, velocityX: 0, velocityY: 0, forwardSpeed: 1, boostRemaining: 0, boostCooldown: 0, health: 100, score: 0, elapsed: 0, scroll: 0, targetsSpawned: 0, fireRequested: false, obstacles: [], shots: [], enemyShots: [], healthHistory: [100], lastHit: -2000, gameOver: false };
     let flightWidth = 0;
     let flightHeight = 0;
     let chartWidth = 0;
@@ -894,6 +969,18 @@
     const loadoutDialog = document.querySelector('#loadout-dialog');
     const weaponReadout = document.querySelector('#weapon-readout');
     const aimPoint = { x: 0, y: 0 };
+
+    function shakeFlightScreen(strength = 2) {
+      if (reducedMotion || typeof flightScreen.animate !== 'function') return;
+      const offset = Math.max(1, Math.min(5, strength));
+      flightScreen.animate([
+        { transform: 'translate(0, 0)' },
+        { transform: `translate(${offset}px, ${-offset * .55}px)` },
+        { transform: `translate(${-offset * .8}px, ${offset * .4}px)` },
+        { transform: `translate(${offset * .3}px, 0)` },
+        { transform: 'translate(0, 0)' }
+      ], { duration: 260, easing: 'ease-out' });
+    }
 
     function trackAim(event) {
       const screenBounds = flightScreen.getBoundingClientRect();
@@ -1191,6 +1278,9 @@
       aircraft.score = 0;
       aircraft.velocityX = 0;
       aircraft.velocityY = 0;
+      aircraft.forwardSpeed = 1;
+      aircraft.boostRemaining = 0;
+      aircraft.boostCooldown = 0;
       aircraft.elapsed = 0;
       aircraft.scroll = 0;
       aircraft.targetsSpawned = 0;
@@ -1203,6 +1293,7 @@
       nextFallbackShotAt = 0;
       aircraft.lastHit = -2000;
       aircraft.gameOver = false;
+      Object.keys(flightInputs).forEach((direction) => { flightInputs[direction] = false; });
       flightScreen.classList.remove('destroyed');
       aircraft.x = flightWidth * .25;
       aircraft.y = flightHeight * .52;
@@ -1218,7 +1309,18 @@
       if (aircraft.gameOver || !flightWidth || !flightHeight) return;
       const speedTuning = Number(document.querySelector('#build-speed').value);
       const throttleFactor = .75 + Number(throttle.value) / 100 * .5;
-      const worldSpeed = (155 + speedTuning * 13) * throttleFactor * modeMultipliers[mode];
+      const speedControl = Number(flightInputs.accelerate) - Number(flightInputs.decelerate);
+      if (speedControl) aircraft.forwardSpeed = Math.max(.62, Math.min(1.55, aircraft.forwardSpeed + speedControl * .72 * delta));
+      else aircraft.forwardSpeed += (1 - aircraft.forwardSpeed) * (1 - Math.exp(-.8 * delta));
+      aircraft.boostRemaining = Math.max(0, aircraft.boostRemaining - delta);
+      aircraft.boostCooldown = Math.max(0, aircraft.boostCooldown - delta);
+      const speedReadout = `${Math.round(aircraft.forwardSpeed * 100)}%`;
+      if (forwardSpeedReadout.textContent !== speedReadout) forwardSpeedReadout.textContent = speedReadout;
+      const boostReadout = aircraft.boostRemaining > 0 ? `ACTIVE ${aircraft.boostRemaining.toFixed(1)}S` : aircraft.boostCooldown > 0 ? `COOLDOWN ${aircraft.boostCooldown.toFixed(1)}S` : 'READY';
+      if (boostStatusReadout.textContent !== boostReadout) boostStatusReadout.textContent = boostReadout;
+      const boostTuning = mode === 'BURN' ? .85 + Number(document.querySelector('#build-boost').value) * .03 : 1;
+      const temporaryBoost = aircraft.boostRemaining > 0 ? 1.4 : 1;
+      const worldSpeed = (155 + speedTuning * 13) * throttleFactor * modeMultipliers[mode] * boostTuning * aircraft.forwardSpeed * temporaryBoost;
       const motionScale = reducedMotion ? .6 : 1;
       aircraft.elapsed += delta;
       aircraft.scroll += worldSpeed * delta * motionScale;
@@ -1226,9 +1328,9 @@
       const vertical = Number(flightInputs.down) - Number(flightInputs.up);
       const directionScale = horizontal && vertical ? .707 : 1;
       const handling = Number(document.querySelector('#build-handling').value);
-      const acceleration = 1900 + handling * 200;
-      const maxSpeed = 540 + handling * 62;
-      const drift = Math.exp(-7 * delta);
+      const acceleration = 980 + handling * 90;
+      const maxSpeed = 370 + handling * 36;
+      const drift = Math.exp(-2.8 * delta);
       aircraft.velocityX = Math.max(-maxSpeed, Math.min(maxSpeed, aircraft.velocityX + horizontal * acceleration * directionScale * delta));
       aircraft.velocityY = Math.max(-maxSpeed, Math.min(maxSpeed, aircraft.velocityY + vertical * acceleration * directionScale * delta));
       if (!horizontal) aircraft.velocityX *= drift;
@@ -1239,7 +1341,9 @@
       if (aircraft.y <= 40 || aircraft.y >= flightHeight - 40) aircraft.velocityY = 0;
       fallbackJet.style.setProperty('--plane-x', `${aircraft.x}px`);
       fallbackJet.style.setProperty('--plane-y', `${aircraft.y}px`);
-      fallbackJet.style.setProperty('--plane-tilt', `${vertical * -8}deg`);
+      const pitchTilt = Math.max(-13, Math.min(13, aircraft.velocityY / maxSpeed * 13));
+      const rollTilt = (Number(flightInputs.bankLeft) - Number(flightInputs.bankRight)) * 11 - aircraft.velocityX / maxSpeed * 6;
+      fallbackJet.style.setProperty('--plane-tilt', `${pitchTilt + rollTilt}deg`);
 
       if (!flightScreen.classList.contains('webgl-live')) {
         const weapon = sortieWeapons[sortieLoadout.weapon];
@@ -1289,6 +1393,7 @@
           if (Math.abs(obstacle.x - aircraft.x) < obstacle.radius + 16 && Math.abs(obstacle.y - aircraft.y) < obstacle.radius * .72 + 14 && now - aircraft.lastHit > 1000) {
             aircraft.health = Math.max(0, aircraft.health - 20);
             aircraft.lastHit = now;
+            shakeFlightScreen(4.5);
             updateHealthDisplay();
             if (aircraft.health === 0) aircraft.gameOver = true;
           }
@@ -1307,6 +1412,9 @@
             if (target.health <= 0) {
               aircraft.obstacles.splice(hitIndex, 1);
               aircraft.score += 350;
+              aircraft.health = Math.min(100, aircraft.health + 5);
+              earnCoins(10);
+              shakeFlightScreen(1.5);
             }
             updateHealthDisplay();
             return false;
@@ -1321,6 +1429,7 @@
           if (Math.hypot(shot.x - aircraft.x, shot.y - aircraft.y) < 17 && now - aircraft.lastHit > 700) {
             aircraft.health = Math.max(0, aircraft.health - 10);
             aircraft.lastHit = now;
+            shakeFlightScreen(3.5);
             updateHealthDisplay();
             if (aircraft.health === 0) aircraft.gameOver = true;
             return false;
@@ -1355,18 +1464,38 @@
       requestFrame(flightFrame);
     }
 
-    const keyDirections = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
-    const codeDirections = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+    const keyDirections = {
+      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+      KeyW: 'accelerate', KeyS: 'decelerate', KeyA: 'bankLeft', KeyD: 'bankRight', Space: 'boost'
+    };
+    const namedKeyDirections = {
+      arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right',
+      w: 'accelerate', s: 'decelerate', a: 'bankLeft', d: 'bankRight', ' ': 'boost'
+    };
+    function directionForKey(event) {
+      return keyDirections[event.code] || namedKeyDirections[(event.key || '').toLowerCase()];
+    }
     function flightKeyDown(event) {
-      const direction = keyDirections[(event.key || '').toLowerCase()] || codeDirections[event.code];
+      const direction = directionForKey(event);
       const typing = event.target?.closest?.('input, textarea, select, [contenteditable="true"]') || event.target?.isContentEditable;
-      if (!direction || typing) return;
+      const outsideFlightControl = event.target?.closest?.('button, a, [role="button"]') && !event.target.closest('.flight-screen, [data-direction]');
+      if (!direction || typing || outsideFlightControl) return;
       event.preventDefault();
+      if (direction === 'boost') {
+        if (!event.repeat && aircraft.boostCooldown <= 0) {
+          aircraft.boostRemaining = 1.6;
+          aircraft.boostCooldown = 5;
+        }
+        return;
+      }
       flightInputs[direction] = true;
     }
     function flightKeyUp(event) {
-      const direction = keyDirections[(event.key || '').toLowerCase()] || codeDirections[event.code];
-      if (direction) flightInputs[direction] = false;
+      const direction = directionForKey(event);
+      if (!direction) return;
+      if (direction !== 'boost') flightInputs[direction] = false;
+      const typing = event.target?.closest?.('input, textarea, select, [contenteditable="true"]') || event.target?.isContentEditable;
+      if (!typing) event.preventDefault();
     }
     window.addEventListener('keydown', flightKeyDown, true);
     window.addEventListener('keyup', flightKeyUp, true);
@@ -1404,6 +1533,8 @@
       loadout: sortieLoadout,
       weapons: sortieWeapons,
       targetCount,
+      shakeScreen: shakeFlightScreen,
+      earnCoins,
       inputs: flightInputs,
       get width() { return flightWidth; },
       get height() { return flightHeight; },
@@ -1411,6 +1542,6 @@
     };
     requestFrame(flightFrame);
   </script>
-  <script type="module" src="flight-3d.js?build=100-target-loadout-1"></script>
+  <script type="module" src="flight-3d.js?build=flight-controls-1"></script>
 </body>
 </html>

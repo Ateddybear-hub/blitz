@@ -15,7 +15,9 @@ async function initializeFlight3D() {
     const camera = new THREE.PerspectiveCamera(54, 1, .1, 420);
     const cameraTarget = new THREE.Vector3();
     const cameraLookTarget = new THREE.Vector3();
+    const cameraShakeOffset = new THREE.Vector3();
     const settings = { segmentLength: 125, segmentCount: 10, speed: 23, elapsed: 0, lastHit: -2000 };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const terrainStyles = [
       { name: 'ALPINE PASS', sky: '#8faeae', low: '#304b48', high: '#8d9a8b', peak: 12 },
       { name: 'RED CANYON', sky: '#d8946f', low: '#613d36', high: '#bd7758', peak: 10 },
@@ -31,6 +33,9 @@ async function initializeFlight3D() {
     }));
     let nextTargetIndex = 0;
     let activeTerrain = -1;
+    let cameraShakeAt = -1000;
+    let cameraShakeStrength = 0;
+    let targetKillAt = -1000;
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -246,6 +251,13 @@ async function initializeFlight3D() {
     function findAimPoint() {
       camera.updateMatrixWorld(true);
       aimRaycaster.setFromCamera(aimPointer, camera);
+      const targetHit = aimRaycaster.intersectObjects(targets, true)[0];
+      if (targetHit) {
+        aimWorldPoint.copy(targetHit.point);
+        screen.classList.add('target-locked');
+        return true;
+      }
+      screen.classList.remove('target-locked');
       const directionZ = aimRaycaster.ray.direction.z;
       if (Math.abs(directionZ) < .0001) return false;
       const distance = (-180 - aimRaycaster.ray.origin.z) / directionZ;
@@ -307,8 +319,15 @@ async function initializeFlight3D() {
       return current + difference * (1 - Math.exp(-smoothing * delta));
     }
 
+    function kickCamera(now, strength) {
+      if (reducedMotion) return;
+      if (now - cameraShakeAt > 480) cameraShakeStrength = 0;
+      cameraShakeAt = now;
+      cameraShakeStrength = Math.max(cameraShakeStrength, strength);
+    }
+
     screen.addEventListener('pointermove', updateAim);
-    screen.addEventListener('pointerleave', () => screen.classList.remove('aiming'));
+    screen.addEventListener('pointerleave', () => screen.classList.remove('aiming', 'target-locked'));
     screen.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || flight.aircraft.gameOver || !screen.classList.contains('webgl-live')) return;
       event.preventDefault();
@@ -370,6 +389,9 @@ async function initializeFlight3D() {
       settings.lastHit = -2000;
       nextTargetIndex = 0;
       nextPlayerShotAt = 0;
+      cameraShakeAt = -1000;
+      cameraShakeStrength = 0;
+      targetKillAt = -1000;
       triggerHeld = false;
       fireRequested = false;
       gunTurret.rotation.set(0, 0, 0);
@@ -491,8 +513,11 @@ async function initializeFlight3D() {
 
       const speedTuning = Number(document.querySelector('#build-speed').value);
       const throttleFactor = .75 + Number(document.querySelector('#throttle').value) / 100 * .5;
-      const modeMultiplier = { CRUISE: 1, COMBAT: 1.22, BURN: 1.58 }[document.querySelector('.mode-switch button.active')?.dataset.mode] || 1;
-      const travelSpeed = state.gameOver ? 0 : (settings.speed + speedTuning * .7) * throttleFactor * modeMultiplier;
+      const activeMode = document.querySelector('.mode-switch button.active')?.dataset.mode;
+      const modeMultiplier = { CRUISE: 1, COMBAT: 1.22, BURN: 1.58 }[activeMode] || 1;
+      const boostMultiplier = activeMode === 'BURN' ? .85 + Number(document.querySelector('#build-boost').value) * .03 : 1;
+      const temporaryBoost = state.boostRemaining > 0 ? 1.4 : 1;
+      const travelSpeed = state.gameOver ? 0 : (settings.speed + speedTuning * .7) * throttleFactor * modeMultiplier * boostMultiplier * state.forwardSpeed * temporaryBoost;
       terrainSegments.forEach((group) => {
         if (group.position.z <= settings.segmentLength) group.position.z += travelSpeed * delta;
       });
@@ -502,25 +527,35 @@ async function initializeFlight3D() {
       const planeX = ((state.x / width) - .5) * 17;
       const planeY = (.5 - state.y / height) * 9;
       jet.position.set(planeX, planeY + .4, 0);
-      const bank = THREE.MathUtils.clamp(-state.velocityX / 1050, -.62, .62);
+      const keyboardBank = Number(state.inputs.bankLeft) - Number(state.inputs.bankRight);
+      const bank = THREE.MathUtils.clamp(-state.velocityX / 1050 + keyboardBank * .34, -.72, .72);
       const pitch = THREE.MathUtils.clamp(-state.velocityY / 1650, -.3, .3);
       jet.rotation.z = THREE.MathUtils.damp(jet.rotation.z, bank, 7, delta);
       jet.rotation.x = THREE.MathUtils.damp(jet.rotation.x, pitch, 6, delta);
       jet.rotation.y = THREE.MathUtils.damp(jet.rotation.y, -bank * .22, 5, delta);
       paint.color.set(getComputedStyle(document.documentElement).getPropertyValue('--jet-paint').trim() || '#d3f36b');
-      const activeMode = document.querySelector('.mode-switch button.active')?.dataset.mode;
       const burning = activeMode === 'BURN';
       afterburnerFlames.forEach((flame) => {
         flame.visible = burning;
         flame.scale.y = burning ? 1 : .01;
       });
-      const cameraShake = now - state.lastHit < 420 ? Math.sin(now * .045) * .14 : 0;
-      cameraTarget.set(planeX * .22 - bank * 1.3, 4.2 + planeY * .22 + Math.abs(bank) * .7 + cameraShake, 10.5);
+      const establishingBlend = reducedMotion ? 1 : THREE.MathUtils.smoothstep(settings.elapsed, 0, 3.2);
+      cameraTarget.set(planeX * .22 - bank * 1.3, 4.2 + planeY * .22 + Math.abs(bank) * .7, 10.5);
+      cameraTarget.x -= (1 - establishingBlend) * 7.5;
+      cameraTarget.y += (1 - establishingBlend) * 2.4;
+      cameraTarget.z -= (1 - establishingBlend) * 1.6;
+      const shakeAge = now - cameraShakeAt;
+      const shakeEnvelope = Math.max(0, 1 - shakeAge / 480);
+      const shake = cameraShakeStrength * shakeEnvelope;
+      cameraShakeOffset.set(Math.sin(now * .071) * shake, Math.cos(now * .093) * shake * .7, Math.sin(now * .057) * shake * .35);
+      cameraTarget.add(cameraShakeOffset);
       camera.position.lerp(cameraTarget, 1 - Math.exp(-3.2 * delta));
       cameraLookTarget.set(planeX * .12, planeY * .12, -16);
+      cameraLookTarget.x -= (1 - establishingBlend) * 1.1;
       camera.lookAt(cameraLookTarget);
       camera.rotateZ(-bank * .2);
-      camera.fov = THREE.MathUtils.damp(camera.fov, 54 + Math.abs(state.velocityX) / 1050 * 8, 3, delta);
+      const killPunch = reducedMotion ? 0 : Math.max(0, 1 - (now - targetKillAt) / 300);
+      camera.fov = THREE.MathUtils.damp(camera.fov, 54 + Math.abs(state.velocityX) / 1050 * 8 - killPunch * 2.4, 3, delta);
       camera.updateProjectionMatrix();
       updatePlayerGun(now, delta);
 
@@ -558,6 +593,7 @@ async function initializeFlight3D() {
             state.health = Math.max(0, state.health - 15);
             state.lastHit = now;
             settings.lastHit = now;
+            kickCamera(now, .52);
             flight.refreshHealth();
             if (state.health === 0) state.gameOver = true;
           }
@@ -572,7 +608,7 @@ async function initializeFlight3D() {
         projectile.userData.life -= delta;
         let hit = false;
         if (projectile.userData.team === 'player') {
-          const hitIndex = targets.findIndex((target) => segmentDistanceSquared(previousPosition, projectile.position, target.position) < 1.8 * 1.8);
+          const hitIndex = targets.findIndex((target) => segmentDistanceSquared(previousPosition, projectile.position, target.position) < 2.8 * 2.8);
           if (hitIndex !== -1) {
             const target = targets[hitIndex];
             target.userData.health -= projectile.userData.damage;
@@ -582,6 +618,10 @@ async function initializeFlight3D() {
             if (target.userData.health <= 0) {
               removeTarget(hitIndex);
               state.score += 350;
+              state.health = Math.min(100, state.health + 5);
+              flight.earnCoins(10);
+              targetKillAt = now;
+              kickCamera(now, .16);
             }
             flight.refreshHealth();
             hit = true;
@@ -590,6 +630,7 @@ async function initializeFlight3D() {
           state.health = Math.max(0, state.health - 10);
           state.lastHit = now;
           settings.lastHit = now;
+          kickCamera(now, .4);
           flight.refreshHealth();
           if (state.health === 0) state.gameOver = true;
           hit = true;
